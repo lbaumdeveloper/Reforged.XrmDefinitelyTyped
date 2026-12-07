@@ -78,10 +78,11 @@ let retrieveViews entitiesToFetch rawEntityMetadata mainProxy : ViewData[] * Ent
     getViews entitiesToFetch mainProxy
     |> Seq.fold (fun previous (entityName, guid, viewName, fetchXml) ->
     let (previousNames, previousViews) = previous
-    let regex = new Regex(@"[^a-zA-Z0-9_]")
     let trimmedName = 
-      regex.Replace(viewName, "")
-      |> fun s -> if Char.IsNumber(s, 0) then "_" + s else s
+      match Regex.Replace(viewName, @"[^a-zA-Z0-9_]", "") with
+      | "" -> Utility.sanitizeString viewName
+      | s when Char.IsDigit s.[0] -> "_" + s
+      | s -> s
     let fullName = (sprintf "%s_%s" entityName trimmedName)
 
     let duplicates, nextMap = 

@@ -54,7 +54,8 @@ let applyLabelMappings (labelMapping: (string * string)[] option) (label: string
   | None  -> label;;
 
 let sanitizeString str = 
-  Regex.Replace(str, @"[^\w]", "")
+  Regex.Replace(str, @"[^\w]|[\uFE00-\uFE0F]", "")
+  |> fun str -> Regex.Replace(str, @"^[\p{Mn}\p{Mc}]+", "")
   |> fun str ->
     match str with
     | StartsWithNumber true

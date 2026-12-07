@@ -78,7 +78,7 @@ let generateFolderStructure out (gSettings: XdtGenerationSettings) =
   printf "Generating folder structure..."
   Directory.CreateDirectory (sprintf "%s/_internal" out) |> ignore
   if not gSettings.oneFile then 
-    if gSettings.skipForms then Directory.CreateDirectory (sprintf "%s/Form" out) |> ignore
+    if not gSettings.skipForms then Directory.CreateDirectory (sprintf "%s/Form" out) |> ignore
     if gSettings.restNs.IsSome then Directory.CreateDirectory (sprintf "%s/REST" out) |> ignore
     if gSettings.webNs.IsSome then Directory.CreateDirectory (sprintf "%s/Web" out) |> ignore
     Directory.CreateDirectory (sprintf "%s/_internal/Enum" out) |> ignore
@@ -95,13 +95,13 @@ let versionExtendFile crmVersion gSettings outputDir (resName,fileName) preffix 
   File.WriteAllLines(
     sprintf "%s/%s" outputDir fileName, lines)
 
-let generateJSExtResourceFiles crmVersion gSettings =
-
-  let path = gSettings.jsLib ?| "."
-
-  // Generate extendable js files
-  [ gSettings.webNs ?|> fun _ -> (("Dist.dg.xrmquery.web.js", "dg.xrmquery.web.js"), "Dist.Extensions.dg.xrmquery.web_ext_", ".js")
-  ] |> List.choose id |> List.iter(fun param -> param |||> versionExtendFile crmVersion gSettings path)
+let generateJSExtResourceFiles crmVersion (gSettings: XdtGenerationSettings) =
+  match gSettings.jsLib, gSettings.webNs with
+  | Some path, Some _ ->
+    [ "dg.xrmquery.web.js"; "dg.xrmquery.web.min.js"; "dg.xrmquery.web.promise.min.js" ]
+    |> List.iter (fun fileName ->
+      versionExtendFile crmVersion gSettings path (sprintf "Dist.%s" fileName, fileName) "Dist.Extensions.dg.xrmquery.web_ext_" ".js")
+  | _ -> ()
  
 /// Generate the declaration files stored as resources
 let generateDtsResourceFiles crmVersion gSettings outputDir =
