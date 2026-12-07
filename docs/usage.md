@@ -1,0 +1,84 @@
+# Usage
+
+## Build
+
+Verified on Linux with the .NET 8 SDK, Mono 6.8 and Node 22:
+
+```sh
+cd src/XrmDefinitelyTyped
+dotnet build -c Release          # also runs npm install + gulp for the TypeScript resources
+cd bin/Release/net462
+mono XrmDefinitelyTyped.exe      # on Windows: XrmDefinitelyTyped.exe
+```
+
+The FAKE script (`build.cmd`, `build.fsx`) and AppVeyor config are from the original project and need Windows and `nuget.exe`. They were not run.
+
+## Run
+
+Settings come from `XrmDefinitelyTyped.exe.config` app settings, command-line arguments (`/key:value` or `-key:value`), or both with `/useconfig`.
+
+```sh
+# Generate from an environment with an app registration
+XrmDefinitelyTyped.exe /url:https://org.crm4.dynamics.com \
+  /method:ClientSecret /mfaAppId:<app id> /mfaClientSecret:<secret> \
+  /solutions:MySolution /out:typings/XRM /jsLib:src/lib /web:WebNs /crmVersion:9.2
+
+# Save metadata once, then generate offline
+XrmDefinitelyTyped.exe <connection args> /save:XdtData.json
+XrmDefinitelyTyped.exe /load:XdtData.json /out:typings/XRM /web:WebNs
+```
+
+The connection examples were not tested against a live environment. Generating from `/load` was verified.
+
+Main arguments:
+
+| Argument | Meaning |
+| --- | --- |
+| `url`, `method`, `username`, `password`, `domain`, `ap` | Connection. `method` is `Proxy` (default), `OAuth`, `ClientSecret` or `ConnectionString` |
+| `mfaAppId`, `mfaReturnUrl`, `mfaClientSecret`, `connectionString` | Credentials for the OAuth, ClientSecret and ConnectionString methods |
+| `entities`, `solutions` | Comma-separated entity logical names and/or solution names to generate for |
+| `out`, `jsLib`, `tsLib` | Output folders for typings, XrmQuery JavaScript and XrmQuery TypeScript |
+| `web`, `rest`, `views` | Generate Web API, REST or view typings in the given namespace |
+| `crmVersion` | Target version, for example `9.2` or `8.2` for older on-premises |
+| `useDeprecated` | Include deprecated APIs such as `Xrm.Page` |
+| `skipForms`, `skipInactiveForms`, `oneFile`, `generateMappings` | Boolean switches |
+| `formintersect`, `viewintersect` | Create intersected form or view types (`Name:guid;guid,…`) |
+| `labelMappings` | Replace characters in labels before they become identifiers |
+| `save`, `load` | Write or read the metadata JSON instead of generating from a live connection |
+
+Boolean switches need a value: `/skipForms:true`. A bare `/skipForms` is read as `false`.
+
+## Writing v9 form scripts
+
+```ts
+namespace Contoso.Account {
+  export function onLoad(executionContext: Xrm.ExecutionContext<any, any>) {
+    const form = <Form.account.Main.Information>executionContext.getFormContext();
+
+    form.getAttribute("accountnumber").setValue("A-1");
+    form.getAttribute("address1_shippingmethodcode").setValue(account_address1_shippingmethodcode.Airborne);
+    form.getControl("header_process_primarycontactid");
+    form.data.process.addOnPreStageChange(() => { /* BPF stage change */ });
+  }
+}
+```
+
+- Attribute and control names are checked against the form, and unknown names return `undefined`.
+- Option set values are `const enum`s. These are inlined at compile time, which does not work with `isolatedModules` (Babel, esbuild, some webpack setups; upstream #251).
+
+## Querying data with XrmQuery
+
+```ts
+XrmQuery.retrieveMultiple(x => x.accounts)
+  .select(x => [x.name, x.accountnumber])
+  .filter(x => Filter.$in(x.statecode, [account_statecode.Active]))
+  .expand(x => x.primarycontactid, x => [x.fullname])
+  .promise()
+  .then(accounts => accounts.forEach(a => console.log(a.name)));
+```
+
+Add `dg.xrmquery.web.min.js` (or `dg.xrmquery.web.promise.min.js` if you need a Promise polyfill) as a form library before your own script. See `content/xrmquery-web.md` for the full API.
+
+## TypeScript compatibility
+
+Verified: the generated typings and the test project compile with TypeScript 2.9.2 (the version the project pins) and 5.9.3. Under TypeScript 5 with `--strict`, only test-project code that is not part of the generated output fails.
