@@ -662,7 +662,7 @@ declare namespace Xrm {
          * @param url URL to open.
          * @param openUrlOptions Options to open the URL.
          */
-        openUrl(url: string, openUrlOptions: SizeOptions): void;
+        openUrl(url: string, openUrlOptions?: SizeOptions): void;
 
         /**
          * Opens an HTML web resource.
@@ -1011,6 +1011,12 @@ declare namespace Xrm {
          * Note that setting the saveMode does not actually take the corresponding action; it is just to provide information to the OnSave event handlers about the reason for the save operation.
          */
         saveMode?: SaveMode;
+
+        /**
+         * Indicates whether to use the "Book" or "Reschedule" messages, rather than the "Create" or "Update" messages.
+         * Only applies to appointment, recurring appointment and service activity records, and is not supported in Unified Interface.
+         */
+        useSchedulingEngine?: boolean;
     }
 
     /**
@@ -1159,6 +1165,23 @@ declare namespace Xrm {
         Eras: number[];
         TwoDigitYearMax: number;
         IsReadOnly: boolean;
+    }
+
+    /**
+     * The kind of device the client is running on: 0 = Unknown, 1 = Desktop, 2 = Tablet, 3 = Phone.
+     */
+    type FormFactor = 0 | 1 | 2 | 3;
+
+    interface client {
+        /**
+         * Returns the kind of device the client is running on.
+         */
+        getFormFactor(): FormFactor;
+
+        /**
+         * Returns whether the server is offline.
+         */
+        isOffline(): boolean;
     }
 
     interface userSettings {

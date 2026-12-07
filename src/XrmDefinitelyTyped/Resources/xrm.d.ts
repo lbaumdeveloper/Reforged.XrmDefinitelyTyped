@@ -833,7 +833,7 @@
     /**
      * Indicates whether to use the "Book" or "Reschedule" messages, rather than the "Create" or "Update" messages.
      */
-    UseSchedulingEngine: boolean;
+    UseSchedulingEngine?: boolean;
   }
 
   interface Then<T> {

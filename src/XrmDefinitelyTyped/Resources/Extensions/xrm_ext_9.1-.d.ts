@@ -207,6 +207,18 @@ declare namespace Xrm {
          * user is associated with or any teams that the user is associated with.
          */
         securityRolePrivileges: string[]
+
+        /**
+         * Returns information about the security role privileges of the current user, keyed by privilege GUID.
+         */
+        getSecurityRolePrivilegesInfo(): Promise<{ [privilegeId: string]: SecurityRolePrivilegeInfo }>;
+    }
+
+    interface SecurityRolePrivilegeInfo {
+        id: string;
+        businessUnitId: string;
+        privilegeName: string;
+        depth: number;
     }
 
     /**

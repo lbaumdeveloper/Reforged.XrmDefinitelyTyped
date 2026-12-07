@@ -177,4 +177,19 @@ class Web_CreateUpdate_Attributes extends FakeRequests {
     req.respond(200, {}, "");
     sinon.assert.calledWith(callback);
   }
+
+  @test
+  "create keeps braces of non-GUID strings and strips braces of GUIDs"() {
+    const json = '{"version":2}';
+    const relatedAccountId = "{11111111-1111-1111-1111-111111111111}";
+
+    XrmQuery.create(x => x.accounts, { description: json, parentaccountid_bind$accounts: relatedAccountId })
+      .execute(() => { /* */ });
+
+    const body = JSON.parse(this.requests[0].requestBody);
+    expect(body).to.deep.equal({
+      description: json,
+      'parentaccountid@odata.bind': '/accounts(11111111-1111-1111-1111-111111111111)'
+    });
+  }
 }

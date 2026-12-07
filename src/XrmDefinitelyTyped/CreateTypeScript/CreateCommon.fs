@@ -22,14 +22,19 @@ let wrapNamesInNsIfAny ns =
   | true -> id
   | false -> List.map (wrapNameInNsIfAny ns)
 
-let rec intersectExpand isFirst (types: TsType list list) =
-  if types |> List.forall (fun x -> x.IsEmpty) then [] else
-  let current = 
-    match isFirst with
-    | true -> types.Head.Head 
-    | false -> TsType.Intersection (types |> List.map (fun x -> x.Head)) 
-      
-  current :: intersectExpand false (types |> List.map (fun x -> x.Tail))
+/// Combines the WebExpand type arguments of each possible owner type.
+/// Select and filter types are intersected, while the result type is a union, since a record is owned by exactly one of them.
+let combineOwnerExpand (types: TsType list list) =
+  let rec combine idx (types: TsType list list) =
+    if types |> List.forall List.isEmpty then [] else
+    let heads = types |> List.map List.head
+    let current =
+      match idx with
+      | 0 -> heads.Head
+      | _ when types.Head.Tail.IsEmpty -> TsType.Union heads
+      | _ -> TsType.Intersection heads
+    current :: combine (idx + 1) (types |> List.map List.tail)
+  combine 0 types
 
 let mergeOwnerExpand expandGrouping (vars: (Variable * string) list) =
   let owner, notOwner =
@@ -51,5 +56,5 @@ let mergeOwnerExpand expandGrouping (vars: (Variable * string) list) =
           | Some _ -> types
         ) []
       let varName = (fst owner.Head).name
-      Variable.Create(varName, TsType.SpecificGeneric(expandGrouping, intersectExpand true varTypes))
+      Variable.Create(varName, TsType.SpecificGeneric(expandGrouping, combineOwnerExpand varTypes))
     combinedOwner :: strippedNotOwner
