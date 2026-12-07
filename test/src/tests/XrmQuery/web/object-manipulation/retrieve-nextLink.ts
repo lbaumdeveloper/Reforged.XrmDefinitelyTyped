@@ -114,4 +114,44 @@ class Web_Retrieve_NextLink extends FakeRequests {
         });
     }
 
+
+    @test
+    "expand-nextLink to full collection replaces inlined records"() {
+        const callback = sinon.spy();
+        XrmQuery.retrieve(x => x.accounts, this.accountId)
+            .expand(x => x.contact_customer_accounts)
+            .execute(callback);
+
+        this.requests[0].respond(200, {}, JSON.stringify({
+            contact_customer_accounts: [{ contact: 1 }],
+            "contact_customer_accounts@odata.nextLink": "accounts(SOME_ACCOUNT_GUID)/contact_customer_accounts"
+        }));
+        this.requests[1].respond(200, {}, JSON.stringify({
+            value: [{ contact: 1 }, { contact: 2 }]
+        }));
+
+        sinon.assert.calledWith(callback, {
+            contact_customer_accounts: [{ contact: 1 }, { contact: 2 }]
+        });
+    }
+
+    @test
+    "expand-nextLink with skiptoken appends to inlined records"() {
+        const callback = sinon.spy();
+        XrmQuery.retrieve(x => x.accounts, this.accountId)
+            .expand(x => x.contact_customer_accounts)
+            .execute(callback);
+
+        this.requests[0].respond(200, {}, JSON.stringify({
+            contact_customer_accounts: [{ contact: 1 }],
+            "contact_customer_accounts@odata.nextLink": "contacts?$skiptoken=PAGE2"
+        }));
+        this.requests[1].respond(200, {}, JSON.stringify({
+            value: [{ contact: 2 }]
+        }));
+
+        sinon.assert.calledWith(callback, {
+            contact_customer_accounts: [{ contact: 1 }, { contact: 2 }]
+        });
+    }
 }

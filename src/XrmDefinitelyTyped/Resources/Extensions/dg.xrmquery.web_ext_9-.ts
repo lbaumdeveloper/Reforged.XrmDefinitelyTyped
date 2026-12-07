@@ -41,11 +41,22 @@ namespace Filter {
   function queryFunc<T, V>(funcName: string, val1: T, val2: V): WebFilter;
   //eslint-disable-next-line no-inner-declarations
   function queryFunc<T, V>(funcName: string, val1: T, val2?: V): WebFilter {
-    if (val2 !== undefined) {
-      return <WebFilter><any>(`Microsoft.Dynamics.CRM.${funcName}(PropertyName='${parsePropertyName(getVal(val1))}',PropertyValues=${getVal(val2)})`); //eslint-disable-line @typescript-eslint/no-explicit-any
-    } else {
-      return <WebFilter><any>(`Microsoft.Dynamics.CRM.${funcName}(PropertyName='${parsePropertyName(getVal(val1))}')`); //eslint-disable-line @typescript-eslint/no-explicit-any
+    const propertyName = `PropertyName='${parsePropertyName(getVal(val1))}'`;
+    if (val2 === undefined) {
+      return <WebFilter><any>(`Microsoft.Dynamics.CRM.${funcName}(${propertyName})`); //eslint-disable-line @typescript-eslint/no-explicit-any
     }
+    const propertyValue = val2 instanceof Array
+      ? `PropertyValues=[${val2.map(getStringVal).join(",")}]`
+      : `PropertyValue=${getStringVal(val2)}`;
+    return <WebFilter><any>(`Microsoft.Dynamics.CRM.${funcName}(${propertyName},${propertyValue})`); //eslint-disable-line @typescript-eslint/no-explicit-any
+  }
+
+  /**
+   * Query function values are typed as Edm.String, so every value is sent as a quoted string.
+   */
+  //eslint-disable-next-line no-inner-declarations, @typescript-eslint/no-explicit-any
+  function getStringVal(v: any): string {
+    return `'${encodeSpecialCharacters(String(v))}'`;
   }
 
   //eslint-disable-next-line no-inner-declarations
@@ -61,7 +72,6 @@ namespace Filter {
     if (v === null) return "null";
     if (typeof v === "string") return `'${encodeSpecialCharacters(v)}'`;
     if (v instanceof Date) return encodeSpecialCharacters(v.toISOString());
-    if (v instanceof Array) return `[${v.map(getVal).join(",")}]`;
     return encodeSpecialCharacters(v.toString());
   }
 

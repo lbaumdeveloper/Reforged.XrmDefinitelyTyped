@@ -39,7 +39,7 @@ class Web_Query_Function_Filter {
             .filter(x => Filter.under(x.parentaccountid_guid, accountId))
             .getQueryString();
 
-        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.Under(PropertyName='parentaccountid',PropertyValues='ACCOUNT_ID')");
+        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.Under(PropertyName='parentaccountid',PropertyValue='ACCOUNT_ID')");
     }
 
     @test 
@@ -49,7 +49,7 @@ class Web_Query_Function_Filter {
             .filter(x => Filter.underOrEqual(x.parentaccountid_guid, accountId))
             .getQueryString();
 
-        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.UnderOrEqual(PropertyName='parentaccountid',PropertyValues='ACCOUNT_ID')");
+        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.UnderOrEqual(PropertyName='parentaccountid',PropertyValue='ACCOUNT_ID')");
     }
 
     @test 
@@ -59,7 +59,7 @@ class Web_Query_Function_Filter {
             .filter(x => Filter.notUnder(x.parentaccountid_guid, accountId))
             .getQueryString();
 
-        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.NotUnder(PropertyName='parentaccountid',PropertyValues='ACCOUNT_ID')");
+        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.NotUnder(PropertyName='parentaccountid',PropertyValue='ACCOUNT_ID')");
     }
 
     @test 
@@ -69,7 +69,7 @@ class Web_Query_Function_Filter {
             .filter(x => Filter.above(x.parentaccountid_guid, accountId))
             .getQueryString();
 
-        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.Above(PropertyName='parentaccountid',PropertyValues='ACCOUNT_ID')");
+        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.Above(PropertyName='parentaccountid',PropertyValue='ACCOUNT_ID')");
     }
 
     @test 
@@ -106,5 +106,35 @@ class Web_Query_Function_Filter {
             .getQueryString();
 
         expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.NotEqualBusinessId(PropertyName='owningbusinessunit')");
+    }
+
+    @test
+    "In filter quotes numeric values"() {
+        const qs = XrmQuery.retrieveMultiple(x => x.accounts)
+            .filter(x => Filter.$in(x.numberofemployees, [10, 20]))
+            .getQueryString();
+
+        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.In(PropertyName='numberofemployees',PropertyValues=['10','20'])");
+    }
+
+    @test
+    "In filter quotes GUID values"() {
+        const id1 = "11111111-1111-1111-1111-111111111111";
+        const id2 = "{22222222-2222-2222-2222-222222222222}";
+        const qs = XrmQuery.retrieveMultiple(x => x.accounts)
+            .filter(x => Filter.$in(x.parentaccountid_guid, [Filter.makeGuid(id1), Filter.makeGuid(id2)]))
+            .getQueryString();
+
+        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.In(PropertyName='parentaccountid',PropertyValues=['11111111-1111-1111-1111-111111111111','22222222-2222-2222-2222-222222222222'])");
+    }
+
+    @test
+    "Under filter quotes GUID value"() {
+        const accountId = "11111111-1111-1111-1111-111111111111";
+        const qs = XrmQuery.retrieveMultiple(x => x.accounts)
+            .filter(x => Filter.under(x.parentaccountid_guid, Filter.makeGuid(accountId)))
+            .getQueryString();
+
+        expect(qs).to.equal("accounts?$filter=Microsoft.Dynamics.CRM.Under(PropertyName='parentaccountid',PropertyValue='11111111-1111-1111-1111-111111111111')");
     }
 }

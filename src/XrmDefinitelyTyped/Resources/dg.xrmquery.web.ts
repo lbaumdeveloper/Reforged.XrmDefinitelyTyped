@@ -59,7 +59,7 @@ namespace XrmQuery {
    */
   export function create<ICreate>(
     entityPicker: (x: WebEntitiesCUDA) => WebMappingCUDA<ICreate, any, any>, //eslint-disable-line @typescript-eslint/no-explicit-any
-    record?: ICreate) {
+    record?: XQW.NoInference<ICreate>) {
     return new XQW.CreateRecord<ICreate>(entityPicker, record);
   }
 
@@ -72,7 +72,7 @@ namespace XrmQuery {
   export function update<IUpdate>(
     entityPicker: (x: WebEntitiesCUDA) => WebMappingCUDA<any, IUpdate, any>, //eslint-disable-line @typescript-eslint/no-explicit-any
     id?: string,
-    record?: IUpdate) {
+    record?: XQW.NoInference<IUpdate>) {
     return new XQW.UpdateRecord<IUpdate>(entityPicker, id, record);
   }
 
@@ -421,6 +421,11 @@ namespace XQW {
     __XqwGuid: any; //eslint-disable-line @typescript-eslint/no-explicit-any
   }
 
+  /**
+   * Blocks type inference from a parameter, so the type is inferred from the entity picker instead of the record.
+   */
+  export type NoInference<T> = [T][T extends any ? 0 : never]; //eslint-disable-line @typescript-eslint/no-explicit-any
+
   export function makeTag(name: string) {
     return { __str: name, toString: function () { return this.__str; } };
   }
@@ -565,6 +570,14 @@ namespace XQW {
     }
   }
 
+  /**
+   * A link with a skip token continues the inlined page, while any other link returns the full related collection.
+   */
+  //eslint-disable-next-line no-inner-declarations
+  function isPageContinuation(linkUrl: string) {
+    return /[?&]\$skiptoken=/i.test(linkUrl);
+  }
+
   class EntityLinkHelper extends LinkHelper {
     //eslint-disable-next-line @typescript-eslint/no-explicit-any
     static followLinks(rec: any, expandKeys: ExpandKey[] | string[], additionalHeaders: RequestHeader[], successCallback: (t: any) => any, errorCallback: (e: Error) => any) {
@@ -587,7 +600,7 @@ namespace XQW {
           delete rec[exp.linkKey];
 
           this.followLink(linkUrl, [], additionalHeaders, vals => {
-            rec[exp.arrKey] = rec[exp.arrKey].concat(vals);
+            rec[exp.arrKey] = isPageContinuation(linkUrl) ? rec[exp.arrKey].concat(vals) : vals;
           });
         }
       });
@@ -1486,6 +1499,8 @@ namespace XQW {
     return taggedExec(filterFunc, xrmQueryToCrm);
   }
 
+  const BRACED_GUID = /^\{[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\}$/;
+
   /**
    * Transforms an object XrmQuery format to a CRM format
    * @param obj
@@ -1494,7 +1509,7 @@ namespace XQW {
   function transformObject(obj: any) {
     if (obj instanceof Date) {
       return obj;
-    } else if (typeof obj === "string" && startsWith("{", obj) && endsWith(obj, "}")) {
+    } else if (typeof obj === "string" && BRACED_GUID.test(obj)) {
       return obj.substring(1, obj.length - 1);
     } else if (obj instanceof Array) {
       const arr: any[] = []; //eslint-disable-line @typescript-eslint/no-explicit-any
