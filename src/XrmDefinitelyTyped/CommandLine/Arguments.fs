@@ -100,6 +100,16 @@ type Args private () =
       altCommands=["vi"]
       description="Comma-separated list of named semicolon-separated lists of view GUIDs that should be intersected. "
       required=false }
+
+    { command="formScripts"
+      altCommands=["fsc"]
+      description="Directory where a starter TypeScript script is scaffolded for every main and quick create form. Existing files are never overwritten."
+      required=false }
+
+    { command="formScriptNs"
+      altCommands=["fsn"]
+      description="Root namespace of the scaffolded form scripts. Defaults to FormScripts."
+      required=false }
   ]
 
   static member connectionArgs = [

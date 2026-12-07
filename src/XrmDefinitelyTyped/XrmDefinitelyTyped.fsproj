@@ -92,6 +92,7 @@
     <Compile Include="CreateTypeScript\CreateUnionType.fs" />
     <Compile Include="CreateTypeScript\CreateLCID.fs" />
     <Compile Include="CreateTypeScript\CreateView.fs" />
+    <Compile Include="CreateTypeScript\CreateFormScript.fs" />
     <Compile Include="Generation/DataRetrieval.fs" />
     <Compile Include="Generation\Setup.fs" />
     <Compile Include="Generation\FileGeneration.fs" />

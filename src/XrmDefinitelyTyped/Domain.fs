@@ -45,6 +45,8 @@ type XdtGenerationSettings = {
   viewIntersects: Intersect [] option
   labelMapping: (string * string)[] option
   generateMappings: bool
+  formScripts: string option
+  formScriptNs: OptionalNamespace
 }
 
 type EntityName = string

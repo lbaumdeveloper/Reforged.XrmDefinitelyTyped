@@ -45,6 +45,7 @@ Main arguments:
 | `formintersect`, `viewintersect` | Create intersected form or view types (`Name:guid;guid,…`) |
 | `labelMappings` | Replace characters in labels before they become identifiers |
 | `save`, `load` | Write or read the metadata JSON instead of generating from a live connection |
+| `formScripts`, `formScriptNs` | Scaffold starter form scripts into a folder, under a root namespace (default `FormScripts`). See below |
 
 Boolean switches need a value: `/skipForms:true`. A bare `/skipForms` is read as `false`.
 
@@ -65,6 +66,36 @@ namespace Contoso.Account {
 
 - Attribute and control names are checked against the form, and unknown names return `undefined`.
 - Option set values are `const enum`s. These are inlined at compile time, which does not work with `isolatedModules` (Babel, esbuild, some webpack setups; upstream #251).
+
+## Scaffolding form scripts
+
+Set `formScripts` to scaffold a starter script for every main and quick create form, next to the typings:
+
+```sh
+XrmDefinitelyTyped.exe /load:XdtData.json /out:typings/XRM /formScripts:src/forms /formScriptNs:Contoso.Crm
+```
+
+This writes one file per form, for example `src/forms/account/Main/Information.ts`:
+
+```ts
+// Register Contoso.Crm.account.Main.Information.onLoad and Contoso.Crm.account.Main.Information.onSave with "Pass execution context as first parameter".
+namespace Contoso.Crm.account.Main.Information {
+  export function onLoad(executionContext: Xrm.ExecutionContext<any, any>): void {
+    const formContext = executionContext.getFormContext() as Form.account.Main.Information;
+  }
+
+  export function onSave(executionContext: Xrm.SaveEventContext<any>): void {
+    const formContext = executionContext.getFormContext() as Form.account.Main.Information;
+  }
+}
+```
+
+- Existing files are never overwritten, so rerunning the generator only adds scripts for new forms. The console prints how many files were created and how many already existed.
+- Folder and form names match the generated `Form.*` types, including the numbered names for forms that share a name (`Information1`).
+- `formScriptNs` may contain dots. It defaults to `FormScripts`.
+- `getFormContext` works in both Unified Interface and the legacy web client on v9. With `crmVersion` below 9.0 the scripts use `Xrm.Page` instead.
+- With `skipForms:true` no scripts are scaffolded, because the `Form.*` types they use are not generated.
+- `formContext` is unused until you add code, so `noUnusedLocals` reports it in a fresh script.
 
 ## Querying data with XrmQuery
 
