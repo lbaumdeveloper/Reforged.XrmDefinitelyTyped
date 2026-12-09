@@ -73,6 +73,12 @@ let getGenerationSettings parsedArgs =
     if String.IsNullOrWhiteSpace ns then String.Empty
     else sanitizeString ns
 
+  let dottedNsSanitizer (ns: string) =
+    ns.Split('.')
+    |> Array.filter (String.IsNullOrWhiteSpace >> not)
+    |> Array.map sanitizeString
+    |> String.concat "."
+
   { XdtGenerationSettings.out = Map.tryFind "out" parsedArgs 
     jsLib = Map.tryFind "jsLib" parsedArgs 
     tsLib = Map.tryFind "tsLib" parsedArgs 
@@ -87,6 +93,8 @@ let getGenerationSettings parsedArgs =
     viewIntersects = intersects "viewintersect"
     labelMapping = labelMapping
     generateMappings = getArg parsedArgs "generateMappings" parseBoolish ?| false
+    formScripts = Map.tryFind "formScripts" parsedArgs
+    formScriptNs = getArg parsedArgs "formScriptNs" dottedNsSanitizer |> Option.filter (String.IsNullOrEmpty >> not)
   }
 
 

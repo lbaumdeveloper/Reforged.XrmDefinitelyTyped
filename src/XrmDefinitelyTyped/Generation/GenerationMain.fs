@@ -71,6 +71,11 @@ let generateFromRaw gSettings rawState =
   generateJSExtResourceFiles crmVersion gSettings
   generateDtsResourceFiles crmVersion gSettings out
 
+  match gSettings.formScripts with
+  | Some _ when gSettings.skipForms -> printfn "Skipping form scripts, because form types are not generated (skipForms)."
+  | Some dir -> generateFormScripts dir (gSettings.formScriptNs ?| CreateFormScript.defaultNamespace) crmVersion data
+  | None -> ()
+
   match gSettings.oneFile with
   | false -> 
     defs 

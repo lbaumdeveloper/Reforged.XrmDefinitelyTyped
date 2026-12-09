@@ -257,10 +257,25 @@ let generateWebEntityDefs ns state =
   printfn "Done!"
   defs
 
+let private getFormTypePath (xrmForm: XrmForm) = xrmForm.formType ?|> sprintf "/%s" ?| ""
+
+/// Forms that get a definition, with numbered names for forms sharing a name
+let getUniquelyNamedForms (forms: XrmForm[]) =
+  forms
+  |> Array.groupBy (fun (form : XrmForm) -> (form.entityName, getFormTypePath form), form.name)
+  |> Array.map (fun (_, forms) -> 
+       forms 
+       |> Array.sortBy (fun form -> form.guid)
+       |> Array.mapi (fun i form -> 
+                  if i = 0 then form
+                  else { form with name = sprintf "%s%i" form.name i }))
+  |> Array.concat
+  |> Array.filter (fun (form: XrmForm) -> form.formType.IsNone || (form.formType.IsSome && form.formType.Value <> "Card" && form.formType.Value <> "InteractionCentricDashboard" && form.formType.Value <> "TaskFlowForm"))
+
 /// Generate the Form definitions
 let generateFormDefs state crmVersion generateMappings = 
   printf "Generation Form definitions..."
-  let getFormType xrmForm = xrmForm.formType ?|> sprintf "/%s" ?| ""
+  let getFormType = getFormTypePath
 
   let formMap =
     state.forms
@@ -272,16 +287,7 @@ let generateFormDefs state crmVersion generateMappings =
     |> Map.ofArray
   
   let defs = 
-    state.forms
-    |> Array.groupBy (fun (form : XrmForm) -> (form.entityName, getFormType form), form.name)
-    |> Array.map (fun (_, forms) -> 
-         forms 
-         |> Array.sortBy (fun form -> form.guid)
-         |> Array.mapi (fun i form -> 
-                    if i = 0 then form
-                    else { form with name = sprintf "%s%i" form.name i }))
-    |> Array.concat
-    |> Array.filter (fun (form: XrmForm) -> form.formType.IsNone || (form.formType.IsSome && form.formType.Value <> "Card" && form.formType.Value <> "InteractionCentricDashboard" && form.formType.Value <> "TaskFlowForm"))
+    getUniquelyNamedForms state.forms
     |> Array.Parallel.map (fun xrmForm -> 
          let path = sprintf "%s/Form/%s%s" state.outputDir xrmForm.entityName (getFormType xrmForm)
          let lines = getFormDts xrmForm formMap crmVersion generateMappings
@@ -289,3 +295,20 @@ let generateFormDefs state crmVersion generateMappings =
 
   printfn "Done!"
   defs
+
+
+/// Scaffold a starter script for every main and quick create form. Existing files are never overwritten.
+let generateFormScripts scriptDir rootNs crmVersion state =
+  printf "Scaffolding form scripts..."
+  let created, skipped =
+    getUniquelyNamedForms state.forms
+    |> Array.filter CreateFormScript.isScaffolded
+    |> Array.fold (fun (created, skipped) form ->
+      let path = Path.Combine(scriptDir, CreateFormScript.scriptRelativePath form)
+      if File.Exists path then created, skipped + 1
+      else
+        Directory.CreateDirectory (Path.GetDirectoryName path) |> ignore
+        File.WriteAllLines(path, CreateFormScript.getFormScriptLines rootNs crmVersion form)
+        created + 1, skipped
+    ) (0, 0)
+  printfn "Done! (%d created, %d already existed)" created skipped

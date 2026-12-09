@@ -14,7 +14,7 @@ CommandLine ─► Retrieval ─► RawState ─► Interpretation ─► Interm
    - `/save` writes the `RawState` to JSON; `/load` reads it back. `src/XrmDefinitelyTyped/XdtData.json` is such a file and is what the test project uses, so generation can run without a CRM connection.
 3. **Interpretation** (`Interpretation/`): turns SDK metadata into the intermediate types in `IntermediateRepresentation.fs` (entities, attributes, option sets, forms, views, BPF controls).
 4. **TypeScript creation** (`CreateTypeScript/`, `TypeScript/`): builds a small TypeScript AST (`TypeScript.fs`) and renders it to strings (`TsStringUtil.fs`).
-5. **File generation** (`Generation/FileGeneration.fs`, `GenerationMain.fs`): clears the output folder, writes the generated files and copies embedded resources.
+5. **File generation** (`Generation/FileGeneration.fs`, `GenerationMain.fs`): clears the output folder, writes the generated files and copies embedded resources. With `formScripts` set, it also scaffolds starter form scripts (`CreateFormScript.fs`) and skips files that already exist.
 
 ## Version-specific resources
 
@@ -37,4 +37,4 @@ gulp (`gulpfile.js`) compiles it with TypeScript 2.9.1 into `Resources/Dist`, mi
 
 ## Tests
 
-`test/` is a mocha + ts-node project. Its typings are generated from `XdtData.json` by running the generator with `src/XrmDefinitelyTyped/App.config`. The tests check XrmQuery query strings, request bodies and result types against fake XHRs. `test/src/compile-tests` only needs to type-check.
+`test/` is a mocha + ts-node project. Its typings are generated from `XdtData.json` by running the generator with `src/XrmDefinitelyTyped/App.config`. The tests check XrmQuery query strings, request bodies and result types against fake XHRs, and the form scripts that `App.config` scaffolds into `test/typings/FormScripts`. `test/src/compile-tests` only needs to type-check.
