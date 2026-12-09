@@ -115,6 +115,11 @@ type Args private () =
       altCommands=["fsn"]
       description="Root namespace of the scaffolded form scripts. Defaults to FormScripts."
       required=false }
+
+    { command="bpfHelpers"
+      altCommands=["bpf"]
+      description="Flag to include the XrmBpf helper library for business process flows (CRM version 8.0 or higher). Its files are placed next to the declarations and in the jsLib and tsLib directories."
+      required=false }
   ]
 
   static member connectionArgs = [
@@ -188,6 +193,11 @@ type Args private () =
     { command="legacyWebClient"
       altCommands=["lwc"]
       description="Flag to target the legacy web client: leaves out APIs that only exist in Unified Interface and includes deprecated functionality such as Xrm.Page"
+      required=false }
+
+    { command="bpfHelpers"
+      altCommands=["bpf"]
+      description="Flag to include the XrmBpf helper library for business process flows (CRM version 8.0 or higher). Its files are placed next to the declarations and in the jsLib and tsLib directories."
       required=false }
   ]
 

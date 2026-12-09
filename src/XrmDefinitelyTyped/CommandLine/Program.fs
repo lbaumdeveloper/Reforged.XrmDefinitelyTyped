@@ -98,6 +98,7 @@ let getGenerationSettings parsedArgs =
     generateMappings = getArg parsedArgs "generateMappings" parseBoolish ?| false
     formScripts = Map.tryFind "formScripts" parsedArgs
     formScriptNs = getArg parsedArgs "formScriptNs" dottedNsSanitizer |> Option.filter (String.IsNullOrEmpty >> not)
+    bpfHelpers = getArg parsedArgs "bpfHelpers" parseBoolish ?| false
   }
 
 

@@ -40,6 +40,7 @@ let generateFromRaw gSettings rawState =
     seq {
       yield! generateEnumDefs data
       if not gSettings.skipForms then yield! generateFormDefs data crmVersion gSettings.generateMappings
+      if crmVersion .>= (8,0,0,0) && data.processes.Length > 0 then yield generateBpfDefs data
 
       match crmVersion .>= (8,2,0,0) with
       | true -> 
@@ -69,6 +70,7 @@ let generateFromRaw gSettings rawState =
   copyJsLibResourceFiles gSettings
   copyTsLibResourceFiles gSettings
   generateJSExtResourceFiles crmVersion gSettings
+  generateBpfLibFiles crmVersion gSettings
   generateDtsResourceFiles crmVersion gSettings out
 
   match gSettings.formScripts with
