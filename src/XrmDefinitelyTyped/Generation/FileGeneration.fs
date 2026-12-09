@@ -52,6 +52,22 @@ let getBaseExtensions crmVersion (useDeprecated: bool) prefix suffix =
   allResourceNames
   |> filterVersionedStrings crmVersion useDeprecated prefix suffix
 
+/// Returns true if the version criteria in the resource name deprecate it in the given version
+let isDeprecatedResource crmVersion (prefix: string) (suffix: string) (resName: string) =
+  resName.Substring(prefix.Length, resName.Length - prefix.Length - suffix.Length)
+  |> parseVersionCriteria
+  |> Option.exists (fun (_, deprecatedFrom, _) -> deprecatedFrom |> Option.exists (fun v -> v .<= crmVersion))
+
+/// Removes @deprecated JSDoc tags, together with the empty JSDoc line in front of each tag
+let stripDeprecationTags (lines: string list) =
+  let isTag (l: string) = l.TrimStart().StartsWith "* @deprecated"
+  let isEmptyDocLine (l: string) = l.Trim() = "*"
+  lines
+  |> List.indexed
+  |> List.filter (fun (i, l) ->
+    not (isTag l) && not (isEmptyDocLine l && i + 1 < lines.Length && isTag lines.[i + 1]))
+  |> List.map snd
+
 (** Generation functionality *)
 
 /// Clear any previously output files
@@ -85,10 +101,16 @@ let generateFolderStructure out (gSettings: XdtGenerationSettings) =
     if gSettings.viewNs.IsSome then Directory.CreateDirectory (sprintf "%s/View" out) |> ignore
   printfn "Done!"
 
-// Extend files with version specific additions
-let versionExtendFile crmVersion gSettings outputDir (resName,fileName) preffix suffix =
-  getBaseExtensions crmVersion gSettings.useDeprecated (resourcePrefix + preffix) suffix
-  |> Seq.map (getResourceLines >> stripReferenceLines)
+/// Extend files with version specific additions from every resource prefix, in order
+let versionExtendFile crmVersion gSettings outputDir (resName,fileName) prefixes suffix =
+  prefixes
+  |> Seq.collect (fun prefix ->
+    let fullPrefix = resourcePrefix + prefix
+    getBaseExtensions crmVersion gSettings.useDeprecated fullPrefix suffix
+    |> Seq.map (fun name ->
+      let lines = getResourceLines name |> stripReferenceLines
+      if isDeprecatedResource crmVersion fullPrefix suffix name then lines
+      else stripDeprecationTags lines))
   |> (getResourceLines resName |> Seq.singleton |> Seq.append)
   |> List.concat
   |> fun lines -> 
@@ -100,15 +122,18 @@ let generateJSExtResourceFiles crmVersion (gSettings: XdtGenerationSettings) =
   | Some path, Some _ ->
     [ "dg.xrmquery.web.js"; "dg.xrmquery.web.min.js"; "dg.xrmquery.web.promise.min.js" ]
     |> List.iter (fun fileName ->
-      versionExtendFile crmVersion gSettings path (sprintf "Dist.%s" fileName, fileName) "Dist.Extensions.dg.xrmquery.web_ext_" ".js")
+      versionExtendFile crmVersion gSettings path (sprintf "Dist.%s" fileName, fileName) ["Dist.Extensions.dg.xrmquery.web_ext_"] ".js")
   | _ -> ()
  
 /// Generate the declaration files stored as resources
 let generateDtsResourceFiles crmVersion gSettings outputDir =
+  let xrmExtensionPrefixes =
+    if gSettings.legacyWebClient then [ "Extensions.xrm_ext_" ]
+    else [ "Extensions.xrm_ext_"; "Extensions.xrm_uci_ext_" ]
 
   // Generate extendable files
-  [ Some (("xrm.d.ts","xrm.d.ts"), "Extensions.xrm_ext_", ".d.ts")
-    gSettings.webNs ?|> fun _ -> (("Dist.dg.xrmquery.web.d.ts","dg.xrmquery.web.d.ts"), "Extensions.dg.xrmquery.web_ext_", ".d.ts")
+  [ Some (("xrm.d.ts","xrm.d.ts"), xrmExtensionPrefixes, ".d.ts")
+    gSettings.webNs ?|> fun _ -> (("Dist.dg.xrmquery.web.d.ts","dg.xrmquery.web.d.ts"), ["Extensions.dg.xrmquery.web_ext_"], ".d.ts")
   ] |> List.choose id |> List.iter(fun param -> param |||> versionExtendFile crmVersion gSettings outputDir)
  
   // Copy stable declaration files directly

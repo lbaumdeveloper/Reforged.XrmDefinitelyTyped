@@ -19,7 +19,7 @@ Given a connection (or a saved metadata file) and a list of entities or solution
 | Web resource and LCID typings | `out/_internal/WebResources.d.ts`, `out/_internal/Enum/LCID.d.ts` | Image web resource names and language codes (CRM 8.2+) |
 | XrmQuery library | `jsLib/dg.xrmquery.web(.min).js`, `dg.xrmquery.web.d.ts` | A small runtime library for strongly typed Web API queries |
 
-Typings depend on the target CRM version: APIs that do not exist in that version are left out, and APIs deprecated in it (such as `Xrm.Page` in v9) are only included with `useDeprecated`.
+Typings depend on the target CRM version: APIs that do not exist in that version are left out, and APIs deprecated in it (such as `Xrm.Page` in v9) are only included with `useDeprecated`. With `legacyWebClient`, APIs that only exist in Unified Interface are left out as well.
 
 ## What it does not do
 

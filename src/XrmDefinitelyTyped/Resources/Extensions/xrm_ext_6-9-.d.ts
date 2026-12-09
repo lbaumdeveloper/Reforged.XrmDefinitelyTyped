@@ -7,6 +7,8 @@ declare namespace Xrm {
      *
      * @param message The text of the message to display in the dialog.
      * @param onCloseCallback A function to execute when the OK button is clicked.
+     *
+     * @deprecated Deprecated in v9.0. Use Xrm.Navigation.openAlertDialog() instead.
      */
     // eslint-disable-next-line @typescript-eslint/ban-types
     alertDialog(message: string, onCloseCallback?: Function): void;
@@ -17,6 +19,8 @@ declare namespace Xrm {
      * @param message The text of the message to display in the dialog.
      * @param yesCloseCallback A function to execute when the OK button is clicked.
      * @param noCloseCallback A function to execute when the Cancel button is clicked.
+     *
+     * @deprecated Deprecated in v9.0. Use Xrm.Navigation.openConfirmDialog() instead.
      */
     // eslint-disable-next-line @typescript-eslint/ban-types
     confirmDialog(message: string, yesCloseCallback?: Function, noCloseCallback?: Function): void;
@@ -25,6 +29,8 @@ declare namespace Xrm {
      * Determine if an entity is an activity entity.
      *
      * @param entityName The logical name of an entity.
+     *
+     * @deprecated Deprecated in v9.0. Use Xrm.Utility.getEntityMetadata() and its IsActivity property instead.
      */
     isActivityType(entityName: string): boolean;
   }
@@ -32,6 +38,8 @@ declare namespace Xrm {
   interface context {
     /**
      * Returns the name of the current user.
+     *
+     * @deprecated Deprecated in v9.0. Use Xrm.Utility.getGlobalContext().userSettings.userName instead.
      */
     getUserName(): string;
   }

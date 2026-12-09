@@ -104,6 +104,7 @@ Target.create "Clean" (fun _ ->
       "temp"
       "src" ++ "XrmDefinitelyTyped" ++ "bin"
       "test" ++ "typings" ++ "XRM"
+      "test" ++ "typings-dts"
     ]
     |> Shell.cleanDirs
 )
@@ -153,6 +154,30 @@ Target.create "RunXDT" (fun _ ->
 
   if result.ExitCode <> 0 then 
     failwithf "XrmDefinitelyTyped.exe returned with a non-zero exit code"
+
+  // Generate the Xrm declarations for Unified Interface and for the legacy web client, which differ only in Unified Interface only APIs,
+  // and for 8.2, where APIs deprecated in 9.0 are not marked as deprecated yet
+  [ "uci", "9.1", false
+    "legacy", "9.1", true
+    "v8", "8.2", false
+  ]
+  |> List.iter (fun (folder, crmVersion, legacyWebClient) ->
+    let dtsResult =
+      [
+        "gendts", "true"
+        "out", sprintf "../../../../../test/typings-dts/%s" folder
+        "crmVersion", crmVersion
+        "useDeprecated", "true"
+        "legacyWebClient", string legacyWebClient
+      ]
+      |> List.map (fun (k,v) -> sprintf "-%s:%s" k v)
+      |> CreateProcess.fromRawCommand (pathToRelease ++ @"XrmDefinitelyTyped.exe")
+      |> CreateProcess.withWorkingDirectory pathToRelease
+      |> Proc.run
+
+    if dtsResult.ExitCode <> 0 then
+      failwithf "XrmDefinitelyTyped.exe returned with a non-zero exit code for the %s declarations" folder
+  )
 )
 
 Target.create "Test" (fun _ ->

@@ -27,6 +27,10 @@ CommandLine ─► Retrieval ─► RawState ─► Interpretation ─► Interm
 | `xrm_ext_-9-.d.ts` | version < 9, or `useDeprecated` is set (for example `Xrm.Page`) |
 | `xrm_ext_7.1-8.2.d.ts` | 7.1 ≤ version < 8.2 |
 
+Declarations in a file with a deprecation version carry a `@deprecated` JSDoc tag with the replacement. The generator removes these tags when the target version is below the deprecation version, so 8.2 typings do not mark `Xrm.Page` as deprecated.
+
+Files named `xrm_uci_ext_*.d.ts` use the same version ranges, but hold APIs that only exist in Unified Interface. They are left out when `legacyWebClient` is set.
+
 The same mechanism extends `dg.xrmquery.web.js` with `Extensions/dg.xrmquery.web_ext_9-.ts` (query functions such as `In`, `Under`).
 
 ## XrmQuery
@@ -37,4 +41,4 @@ gulp (`gulpfile.js`) compiles it with TypeScript 2.9.1 into `Resources/Dist`, mi
 
 ## Tests
 
-`test/` is a mocha + ts-node project. Its typings are generated from `XdtData.json` by running the generator with `src/XrmDefinitelyTyped/App.config`. The tests check XrmQuery query strings, request bodies and result types against fake XHRs, and the form scripts that `App.config` scaffolds into `test/typings/FormScripts`. `test/src/compile-tests` only needs to type-check.
+`test/` is a mocha + ts-node project. Its typings are generated from `XdtData.json` by running the generator with `src/XrmDefinitelyTyped/App.config`. The tests check XrmQuery query strings, request bodies and result types against fake XHRs, and the form scripts that `App.config` scaffolds into `test/typings/FormScripts`. `test/src/compile-tests` only needs to type-check. The build also writes `xrm.d.ts` for 9.1 with and without `legacyWebClient` into `test/typings-dts`, and `test/src/tests/Xrm/legacy-web-client.ts` compiles snippets against both.

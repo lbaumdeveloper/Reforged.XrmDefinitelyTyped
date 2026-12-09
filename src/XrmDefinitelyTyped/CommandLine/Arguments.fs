@@ -39,6 +39,11 @@ type Args private () =
       description="Flag to include deprecated functionality"
       required=false }
 
+    { command="legacyWebClient"
+      altCommands=["lwc"]
+      description="Flag to target the legacy web client: leaves out APIs that only exist in Unified Interface and includes deprecated functionality such as Xrm.Page"
+      required=false }
+
     { command="solutions"
       altCommands=["ss"]
       description="Comma-separated list of solutions names. Generates code for the entities found in these solutions."
@@ -178,6 +183,11 @@ type Args private () =
     { command="useDeprecated"
       altCommands=["ud"]
       description="Flag to include deprecated functionality"
+      required=false }
+
+    { command="legacyWebClient"
+      altCommands=["lwc"]
+      description="Flag to target the legacy web client: leaves out APIs that only exist in Unified Interface and includes deprecated functionality such as Xrm.Page"
       required=false }
   ]
 

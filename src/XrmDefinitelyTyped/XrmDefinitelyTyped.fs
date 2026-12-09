@@ -9,7 +9,7 @@ open GenerationMain
 
 type XrmDefinitelyTyped private () = 
 
-  static member GenerateFromCrm(url, ?method, ?username, ?password, ?domain, ?ap, ?clientId, ?returnUrl, ?clientSecret, ?connectionString, ?outDir, ?jsLib, ?tsLib, ?entities, ?solutions, ?crmVersion, ?useDeprecated, ?skipForms, ?oneFile, ?restNs, ?webNs, ?viewNs, ?formIntersects, ?viewintersects, ?labelMapping, ?generateMapping, ?skipInactiveForms, ?formScripts, ?formScriptNs) = 
+  static member GenerateFromCrm(url, ?method, ?username, ?password, ?domain, ?ap, ?clientId, ?returnUrl, ?clientSecret, ?connectionString, ?outDir, ?jsLib, ?tsLib, ?entities, ?solutions, ?crmVersion, ?useDeprecated, ?skipForms, ?oneFile, ?restNs, ?webNs, ?viewNs, ?formIntersects, ?viewintersects, ?labelMapping, ?generateMapping, ?skipInactiveForms, ?formScripts, ?formScriptNs, ?legacyWebClient) = 
     let xrmAuth = 
       { XrmAuthentication.url = Uri(url)
         method = method
@@ -33,7 +33,8 @@ type XrmDefinitelyTyped private () =
         jsLib = jsLib
         tsLib = tsLib
         crmVersion = crmVersion
-        useDeprecated = useDeprecated ?| false
+        useDeprecated = (useDeprecated ?| false) || (legacyWebClient ?| false)
+        legacyWebClient = legacyWebClient ?| false
         skipForms = skipForms ?| false
         oneFile = oneFile ?| false
         restNs = restNs

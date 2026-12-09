@@ -41,6 +41,7 @@ Main arguments:
 | `web`, `rest`, `views` | Generate Web API, REST or view typings in the given namespace |
 | `crmVersion` | Target version, for example `9.2` or `8.2` for older on-premises |
 | `useDeprecated` | Include deprecated APIs such as `Xrm.Page` |
+| `legacyWebClient` | Target the legacy web client: leave out Unified Interface only APIs and include deprecated APIs. See below |
 | `skipForms`, `skipInactiveForms`, `oneFile`, `generateMappings` | Boolean switches |
 | `formintersect`, `viewintersect` | Create intersected form or view types (`Name:guid;guid,…`) |
 | `labelMappings` | Replace characters in labels before they become identifiers |
@@ -96,6 +97,32 @@ namespace Contoso.Crm.account.Main.Information {
 - `getFormContext` works in both Unified Interface and the legacy web client on v9. With `crmVersion` below 9.0 the scripts use `Xrm.Page` instead.
 - With `skipForms:true` no scripts are scaffolded, because the `Form.*` types they use are not generated.
 - `formContext` is unused until you add code, so `noUnusedLocals` reports it in a fresh script.
+
+## Targeting the legacy web client
+
+Dynamics 365 CE v9 on-premises (9.0 and 9.1) can still run the legacy web client. Code that must also run there should not use APIs that only exist in Unified Interface. Generate with `legacyWebClient` to leave them out of `xrm.d.ts`, so the compiler reports them:
+
+```sh
+XrmDefinitelyTyped.exe /load:XdtData.json /out:typings/XRM /crmVersion:9.1 /legacyWebClient:true
+```
+
+- `legacyWebClient` also sets `useDeprecated`, so `Xrm.Page` and other deprecated APIs stay available. They carry a `@deprecated` JSDoc tag that names the replacement, so editors strike them through (TypeScript 4.0 or later).
+- Entity, form, view and XrmQuery typings are the same for both clients.
+- Prefer `executionContext.getFormContext()` over `Xrm.Page`. It works in both clients on v9.
+- XrmQuery uses Web API version 9.2 by default. An on-premises server may not support it, so call `XrmQuery.setApiVersion("9.0")` (or `"9.1"`) before the first query.
+
+Left out with `legacyWebClient`:
+
+| API | Source |
+| --- | --- |
+| `Xrm.App` (global notifications, side panes) | Microsoft lists `Xrm.App.sidePanes` as unsupported on-premises; the rest is inferred |
+| `formContext.ui.headerSection` | Microsoft, unsupported on-premises |
+| `formContext.data.entity.addOnPostSave`, `PostSaveEventArgs`, `SaveEventArgs.preventDefaultOnError` | Microsoft, unsupported on-premises |
+| `userSettings.securityRolePrivileges`, `getSecurityRolePrivilegesInfo` | Microsoft, unsupported on-premises (the method is inferred) |
+| `formContext.ui.footerSection`, `getContentWindow`, `LookupOptions.disableMru`, `OpenFileOptions.openMode` | "Unified Interface only" in the client API docs, as recorded in `@types/xrm` |
+| `Xrm.Navigation.navigateTo`, `Xrm.Utility.getPageContext`, `userSettings.roles`, `Attribute.setIsValid`, `getDataLoadState`, `addOnLookupTagClick`, tab `getContentType`/`setContentType` | Inferred: introduced for Unified Interface. Not verified against a legacy web client |
+
+The list lives in `Resources/Extensions/xrm_uci_ext_*.d.ts`. Move a declaration back into `xrm_ext_*.d.ts` if it turns out to work in the legacy web client.
 
 ## Querying data with XrmQuery
 

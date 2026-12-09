@@ -249,13 +249,8 @@ declare namespace Xrm {
     /**
      * An object describing whether to open or save the file
      */
-    interface OpenFileOptions {
-        /**
-         * If you do not specify this parameter, by default 1 (open) is passed.
-         * This parameter is only supported on Unified Interface
-         */
-        openMode?: OpenFileOptionsOpenMode;
-    }
+    // eslint-disable-next-line @typescript-eslint/no-empty-interface
+    interface OpenFileOptions { }
 
     const enum OpenFileOptionsOpenMode {
         Open = 1,
@@ -614,13 +609,6 @@ declare namespace Xrm {
      */
     interface Navigation {
         /**
-         * Navigates to the specified page.
-         * @param pageInput Input about the page to navigate to. The object definition changes depending on the type of page to navigate to: entity list or HTML web resource.
-         * @param navigationOptions Options for navigating to a page: whether to open inline or in a dialog. If you don't specify this parameter, page is opened inline by default.
-         */
-        navigateTo(pageInput: EntityRecord | EntityList | WebResource | Dashboard | CustomPage, navigationOptions?: NavigationOptions): Promise<undefined>;
-
-        /**
          * Displays an alert dialog containing a message and a button.
          * @param alertStrings The string to be used in the alert dialog.
          * @param alertOptions The height and width options for alert dialog.
@@ -811,11 +799,6 @@ declare namespace Xrm {
         defaultViewId?: string;
 
         /**
-         * Decides whether to display the most recently used(MRU) item. Available only for Unified Interface.
-         */
-        disableMru?: boolean;
-
-        /**
          * The entity types to display.
          */
         entityTypes?: string[];
@@ -852,11 +835,6 @@ declare namespace Xrm {
          * @param stateCode The state code to find out the allowed status transition values
          */
         getAllowedStatusTransitions(entityName: string, stateCode: number): Promise<number[] | null>;
-
-        /**
-         * returns an object with the input property. The input property is an object with different values depending on whether you are currently on the entity form or entity list.
-         */
-        getPageContext(): EntityListPageContext | EntityRecordPageContext;
 
         /**
          * Returns the entity metadata for the specified entity
@@ -1520,13 +1498,6 @@ declare namespace Xrm {
     interface BaseControl {
         addNotification(notification: AddNotificationObject): void;
     }
-    interface ExternalControl {
-        /**
-         * Returns the content window that represents an IFRAME or web resource.
-         */
-        getContentWindow(): Promise<any>;
-    }
-
     interface NavigationBehaviorObject {
         allowCreateNew(): boolean
     }
