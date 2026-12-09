@@ -146,6 +146,7 @@ Target.create "RunXDT" (fun _ ->
       "rest", "RestNs"
       "web", "WebNs"
       "entities", "account,contact"
+      "bpfHelpers", "true"
     ]
     |> List.map (fun (k,v) -> sprintf "-%s:%s" k v)
     |> CreateProcess.fromRawCommand (pathToRelease ++ @"XrmDefinitelyTyped.exe")
@@ -169,6 +170,7 @@ Target.create "RunXDT" (fun _ ->
         "crmVersion", crmVersion
         "useDeprecated", "true"
         "legacyWebClient", string legacyWebClient
+        "bpfHelpers", "true"
       ]
       |> List.map (fun (k,v) -> sprintf "-%s:%s" k v)
       |> CreateProcess.fromRawCommand (pathToRelease ++ @"XrmDefinitelyTyped.exe")

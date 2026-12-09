@@ -9,6 +9,7 @@ var uglify = require("gulp-uglify");
 var ts = require("gulp-typescript");
 var eslint = require("gulp-eslint");
 var tsProject = ts.createProject("tsconfig.json");
+var bpfProject = ts.createProject("tsconfig.xrmbpf.json");
 
 var outDir = tsProject.options.outDir;
 
@@ -23,14 +24,22 @@ function runUglify() {
         .pipe(gulp.dest(outDir));
 }
 
-function compile_ts(){
-    var result = tsProject.src()
-        .pipe(tsProject());
+function compileProject(project) {
+    var result = project.src()
+        .pipe(project());
 
     return merge([
         result.js.pipe(gulp.dest(outDir)),
         result.dts.pipe(gulp.dest(outDir))
     ]);
+}
+
+function compile_ts() {
+    return compileProject(tsProject);
+}
+
+function compile_bpf() {
+    return compileProject(bpfProject);
 }
 
 function runEsLint() {
@@ -53,6 +62,7 @@ function concat_promise() {
 gulp.task("default", gulp.series(
     clean,
     compile_ts,
+    compile_bpf,
     runEsLint,
     concat_promise,
     runUglify));

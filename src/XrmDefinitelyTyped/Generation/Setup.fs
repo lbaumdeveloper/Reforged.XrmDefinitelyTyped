@@ -118,6 +118,7 @@ let interpretCrmData out formsToIntersect viewsToIntersect (rawState: RawState) 
     |> Seq.toArray
 
   let bpfControls = interpretBpfs rawState.bpfData
+  let processes = interpretProcesses rawState.bpfData
 
   let formDict = interpretFormXmls entityMetadata rawState.formData bpfControls
   let forms = intersectForms formDict formsToIntersect
@@ -125,6 +126,7 @@ let interpretCrmData out formsToIntersect viewsToIntersect (rawState: RawState) 
 
   { InterpretedState.entities = entityMetadata
     bpfControls = bpfControls
+    processes = processes
     forms = forms
     imageWebResourceNames = rawState.imageWebResourceNames
     lcidData = rawState.lcidData

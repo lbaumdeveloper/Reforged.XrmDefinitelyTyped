@@ -890,12 +890,6 @@ declare namespace Xrm {
         showProgressIndicator(message: string): void;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-empty-interface, @typescript-eslint/no-explicit-any
-    interface PreProcessStatusChangeContext extends ExecutionContext<Process, any> { }
-
-    // eslint-disable-next-line @typescript-eslint/no-empty-interface
-    interface PreStageChangeContext extends ExecutionContext<Stage, StageChangeEventArguments> { }
-
     interface ProcessInstanceContext {
         CreatedOnDate: Date,
         ProccessDefinitionID: string,
@@ -906,48 +900,6 @@ declare namespace Xrm {
     }
 
     interface ProcessModule {
-        /**
-         * Adds a function as an event handler for the OnPreProcessStatusChange event so that it will be called before the business process flow status changes.
-         * @param handler The function to be executed when the business process flow status changes.
-         *                The function will be added to the start of the event handler pipeline.
-         *                The execution context is automatically passed as the first parameter to
-         *                the function. See Execution context for more information.
-         *                Use a reference to a named function rather than an
-         *                anonymous function if you may later want to remove the
-         *                event handler.
-         * This client API is only supported on the Unified Client. The legacy web client does not support this client API.
-         */
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        addOnPreProcessStatusChange(handler: (context?: PreProcessStatusChangeContext) => any): void;
-
-        /**
-         * Removes an event handler from the OnPreProcessStatusChange event.
-         * @param handler The function to be removed from the OnPreProcessStatusChange event.
-         */
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        removeOnPreProcessStatusChange(handler: (context?: PreProcessStatusChangeContext) => any): void;
-
-        /**
-         * Adds a function as an event handler for the OnPreStageChange event so that it will be called before the business process flow stage changes.
-         * @param handler The function that runs before the business process flow stage changes.
-         *                The function will be added to the start of the event handler pipeline.
-         *                The execution context is automatically passed as the first parameter
-         *                to the function. See Execution context for more information.
-         *                Use a reference to a named function rather than an
-         *                anonymous function if you may later want to remove the
-         *                event handler.
-         * This client API is only supported on the Unified Client. The legacy web client does not support this client API.
-         */
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        addOnPreStageChange(handler: (context?: PreStageChangeContext) => any): void;
-
-        /**
-         * Removes an event handler from the OnPreStageChange event.
-         * @param handler The function to be removed from the OnPreStageChange event.
-         */
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        removeOnPreStageChange(handler: (context?: PreStageChangeContext) => any): void;
-
         /**
          * Returns all the process instances for the entity record that the calling user has access to.
          * @param handler The callback function is passed an object with the following attributes

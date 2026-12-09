@@ -1,0 +1,32 @@
+{
+    "compilerOptions": {
+        "module": "none",
+        "target": "es5",
+        "stripInternal": true,
+        "declaration": true,
+        "noImplicitAny": true,
+        "noImplicitThis": true,
+        "strictNullChecks": true,
+        "types": [],
+        "lib": [
+            "dom", "es5", "es2015.promise"
+        ],
+        "rootDir": "Resources",
+        "outDir": "Resources/Dist"
+    },
+  "files": [
+    "Resources/_internal/build-stubs.d.ts",
+    "Resources/xrm.d.ts",
+    "Resources/Extensions/xrm_ext_6-.d.ts",
+    "Resources/Extensions/xrm_ext_7-.d.ts",
+    "Resources/Extensions/xrm_ext_7.1-.d.ts",
+    "Resources/Extensions/xrm_ext_8-.d.ts",
+    "Resources/Extensions/xrm_ext_8.2-.d.ts",
+    "Resources/Extensions/xrm_ext_9-.d.ts",
+    "Resources/Extensions/xrm_ext_9.1-.d.ts",
+    "Resources/Extensions/xrm_uci_ext_9-.d.ts",
+    "Resources/Extensions/xrm_uci_ext_9.1-.d.ts",
+    "Resources/dg.xrmbpf.ts",
+    "Resources/Extensions/dg.xrmbpf_uci_ext_9-.ts"
+  ]
+}
