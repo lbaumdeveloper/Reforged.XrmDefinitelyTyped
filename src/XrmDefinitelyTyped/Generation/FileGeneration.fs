@@ -52,6 +52,22 @@ let getBaseExtensions crmVersion (useDeprecated: bool) prefix suffix =
   allResourceNames
   |> filterVersionedStrings crmVersion useDeprecated prefix suffix
 
+/// Returns true if the version criteria in the resource name deprecate it in the given version
+let isDeprecatedResource crmVersion (prefix: string) (suffix: string) (resName: string) =
+  resName.Substring(prefix.Length, resName.Length - prefix.Length - suffix.Length)
+  |> parseVersionCriteria
+  |> Option.exists (fun (_, deprecatedFrom, _) -> deprecatedFrom |> Option.exists (fun v -> v .<= crmVersion))
+
+/// Removes @deprecated JSDoc tags, together with the empty JSDoc line in front of each tag
+let stripDeprecationTags (lines: string list) =
+  let isTag (l: string) = l.TrimStart().StartsWith "* @deprecated"
+  let isEmptyDocLine (l: string) = l.Trim() = "*"
+  lines
+  |> List.indexed
+  |> List.filter (fun (i, l) ->
+    not (isTag l) && not (isEmptyDocLine l && i + 1 < lines.Length && isTag lines.[i + 1]))
+  |> List.map snd
+
 (** Generation functionality *)
 
 /// Clear any previously output files
@@ -88,8 +104,13 @@ let generateFolderStructure out (gSettings: XdtGenerationSettings) =
 /// Extend files with version specific additions from every resource prefix, in order
 let versionExtendFile crmVersion gSettings outputDir (resName,fileName) prefixes suffix =
   prefixes
-  |> Seq.collect (fun prefix -> getBaseExtensions crmVersion gSettings.useDeprecated (resourcePrefix + prefix) suffix)
-  |> Seq.map (getResourceLines >> stripReferenceLines)
+  |> Seq.collect (fun prefix ->
+    let fullPrefix = resourcePrefix + prefix
+    getBaseExtensions crmVersion gSettings.useDeprecated fullPrefix suffix
+    |> Seq.map (fun name ->
+      let lines = getResourceLines name |> stripReferenceLines
+      if isDeprecatedResource crmVersion fullPrefix suffix name then lines
+      else stripDeprecationTags lines))
   |> (getResourceLines resName |> Seq.singleton |> Seq.append)
   |> List.concat
   |> fun lines -> 

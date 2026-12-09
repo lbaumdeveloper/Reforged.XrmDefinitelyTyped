@@ -95,3 +95,28 @@ class LegacyWebClientDeclarations {
         expectErrors("legacy", uciOnlySnippets, true);
     }
 }
+
+@suite
+class DeprecatedDeclarations {
+
+    private read(folder: string): string {
+        return fs.readFileSync(path.join(dtsDir, folder, "xrm.d.ts"), "utf8");
+    }
+
+    @test
+    "APIs deprecated in 9.0 are marked as deprecated from 9.0"() {
+        ["uci", "legacy"].forEach(folder => {
+            const dts = this.read(folder);
+            expect(dts, folder).to.contain("@deprecated Deprecated in v9.0. Use executionContext.getFormContext() instead.");
+            expect(dts, folder).to.contain("@deprecated Deprecated in v9.0. Use Xrm.Navigation.openAlertDialog() instead.");
+            expect(dts, folder).to.contain("@deprecated Deprecated in v9.0. Use the data property instead.");
+        });
+    }
+
+    @test
+    "APIs are not marked as deprecated before the version that deprecates them"() {
+        const dts = this.read("v8");
+        expect(dts).to.not.contain("@deprecated");
+        expect(dts).to.contain("alertDialog(message: string");
+    }
+}

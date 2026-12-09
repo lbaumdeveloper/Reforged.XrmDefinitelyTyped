@@ -7,6 +7,8 @@ declare namespace Xrm {
          * You should use reference to a named function rather than an anonymous function if you may later want to remove the event handler for the field.
          *
          * @param functionRef The event handler for the OnKeyPressed event.
+         *
+         * @deprecated Deprecated in v9.0. Use a custom control instead.
          */
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         addOnKeyPress(functionRef: (context?: ExecutionContext<this, undefined>) => any): void;
@@ -15,6 +17,8 @@ declare namespace Xrm {
          * Use this to remove an event handler for a text field that you added using addOnKeyPress.
          *
          * @param functionRef The event handler for the OnKeyPressed event.
+         *
+         * @deprecated Deprecated in v9.0. Use a custom control instead.
          */
         // eslint-disable-next-line @typescript-eslint/ban-types
         removeOnKeyPress(functionRef: Function): void;
@@ -26,6 +30,8 @@ declare namespace Xrm {
          * This methods isn’t supported for Dynamics 365 mobile clients (phones or tablets) and the interactive service hub. This methods are only available for Updated entities.
          *
          * @param resultSet to be shown in
+         *
+         * @deprecated Deprecated in v9.0. Use a custom control instead.
          */
         showAutoComplete(resultSet: AutoCompleteResultSet): void;
 
@@ -33,6 +39,8 @@ declare namespace Xrm {
          * Use this function to hide the auto-completion drop-down list you configured for a specific text field.
          * You don’t have to explicitly use the hideAutoComplete method because, by default, the drop-down list hides automatically if the user clicks elsewhere or if a new drop-down list is displayed.
          * * This methods isn’t supported for Dynamics 365 mobile clients (phones or tablets) and the interactive service hub. This methods are only available for Updated entities.
+         *
+         * @deprecated Deprecated in v9.0. Use a custom control instead.
          */
         hideAutoComplete(): void;
     }
@@ -52,6 +60,8 @@ declare namespace Xrm {
          * @param entityLogicalName The logical name of the entity to create.
          * @param createFromEntity Designates a record that will provide default values based on mapped attribute values.
          * @param parameters A dictionary object that passes extra query string parameters to the form. Invalid query string parameters will cause an error.
+         *
+         * @deprecated Deprecated in v9.0. Use Xrm.Navigation.openForm() with useQuickCreateForm instead.
          */
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         openQuickCreate(entityLogicalName: string, createFromEntity?: Lookup, parameters?: any): Promise<OpenQuickCreateResult>;

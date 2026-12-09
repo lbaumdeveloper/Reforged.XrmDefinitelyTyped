@@ -106,7 +106,7 @@ Dynamics 365 CE v9 on-premises (9.0 and 9.1) can still run the legacy web client
 XrmDefinitelyTyped.exe /load:XdtData.json /out:typings/XRM /crmVersion:9.1 /legacyWebClient:true
 ```
 
-- `legacyWebClient` also sets `useDeprecated`, so `Xrm.Page` and other deprecated APIs stay available.
+- `legacyWebClient` also sets `useDeprecated`, so `Xrm.Page` and other deprecated APIs stay available. They carry a `@deprecated` JSDoc tag that names the replacement, so editors strike them through (TypeScript 4.0 or later).
 - Entity, form, view and XrmQuery typings are the same for both clients.
 - Prefer `executionContext.getFormContext()` over `Xrm.Page`. It works in both clients on v9.
 - XrmQuery uses Web API version 9.2 by default. An on-premises server may not support it, so call `XrmQuery.setApiVersion("9.0")` (or `"9.1"`) before the first query.

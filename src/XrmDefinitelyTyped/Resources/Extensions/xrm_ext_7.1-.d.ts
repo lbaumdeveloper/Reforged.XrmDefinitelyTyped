@@ -55,20 +55,6 @@ declare namespace Xrm {
     getTotalRecordCount(): number;
   }
 
-  interface GridRow<T extends string> {
-    /**
-     * Returns the GridRowData for the GridRow.
-     */
-    getData(): GridRowData<T>;
-  }
-
-  interface GridRowData<T extends string> {
-    /**
-     * Returns the GridEntity for the GridRowData.
-     */
-    getEntity(): GridEntity<T>;
-  }
-
   interface GridEntity<T extends string> {
     /**
      * Returns the logical name for the record in the row.
