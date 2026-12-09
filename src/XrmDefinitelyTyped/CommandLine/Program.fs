@@ -79,11 +79,14 @@ let getGenerationSettings parsedArgs =
     |> Array.map sanitizeString
     |> String.concat "."
 
+  let legacyWebClient = getArg parsedArgs "legacyWebClient" parseBoolish ?| false
+
   { XdtGenerationSettings.out = Map.tryFind "out" parsedArgs 
     jsLib = Map.tryFind "jsLib" parsedArgs 
     tsLib = Map.tryFind "tsLib" parsedArgs 
     crmVersion = getArg parsedArgs "crmVersion" parseVersion
-    useDeprecated = getArg parsedArgs "useDeprecated" parseBoolish ?| false
+    useDeprecated = (getArg parsedArgs "useDeprecated" parseBoolish ?| false) || legacyWebClient
+    legacyWebClient = legacyWebClient
     skipForms = getArg parsedArgs "skipForms" parseBoolish ?| false
     oneFile = getArg parsedArgs "oneFile" parseBoolish ?| false
     restNs = getArg parsedArgs "rest" nsSanitizer

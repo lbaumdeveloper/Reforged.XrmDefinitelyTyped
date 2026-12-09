@@ -1,0 +1,97 @@
+import { expect } from 'chai';
+import { suite, test, timeout } from "@testdeck/mocha";
+
+declare var require: any;
+declare var __dirname: string;
+
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const ts = require("typescript");
+
+const dtsDir = path.join(__dirname, "../../../typings-dts");
+
+const sharedSnippets = [
+    "Xrm.Page.data.entity.getId();",
+    "Xrm.Page.ui.setFormNotification('Hi', 'INFO', 'id');",
+    "Xrm.Navigation.openAlertDialog({ text: 'Hi' });",
+    "Xrm.WebApi.retrieveRecord('account', '00000000-0000-0000-0000-000000000000', '?$select=name');",
+    "Xrm.Utility.getGlobalContext().userSettings.userId;",
+    "Xrm.Utility.getGlobalContext().userSettings.securityRoles;",
+    "Xrm.Utility.lookupObjects({ entityTypes: ['account'] });",
+    "function onLoad(ctx: Xrm.ExecutionContext<any, any>) { ctx.getFormContext().data.entity.getId(); }",
+    "function onSave(ctx: Xrm.SaveEventContext<any>) { ctx.getEventArgs().preventDefault(); }",
+    "Xrm.Page.data.addOnLoad((ctx?: Xrm.OnLoadEventContext) => undefined);",
+];
+
+const uciOnlySnippets = [
+    "Xrm.App.addGlobalNotification({ level: 1, message: 'Hi', type: 2 });",
+    "Xrm.App.sidePanes.createPane({ title: 'Pane' });",
+    "Xrm.Navigation.navigateTo({ pageType: 'webresource', webresourceName: 'new_page.html' });",
+    "Xrm.Utility.getPageContext();",
+    "Xrm.Utility.lookupObjects({ entityTypes: ['account'], disableMru: true });",
+    "Xrm.Utility.getGlobalContext().userSettings.roles.getLength();",
+    "Xrm.Utility.getGlobalContext().userSettings.securityRolePrivileges.length;",
+    "Xrm.Page.ui.headerSection.setBodyVisible(false);",
+    "Xrm.Page.ui.footerSection.setVisible(false);",
+    "Xrm.Page.data.entity.addOnPostSave(() => undefined);",
+    "function onSave(ctx: Xrm.SaveEventContext<any>) { ctx.getEventArgs().preventDefaultOnError(); }",
+    "function onLoad(ctx: Xrm.OnLoadEventContext) { ctx.getEventArgs().getDataLoadState(); }",
+];
+
+/**
+ * Compiles every snippet as its own file against the Xrm declarations generated for one client,
+ * and returns the error messages reported in each snippet.
+ */
+function compile(client: "uci" | "legacy", snippets: string[]): string[][] {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "xdt-"));
+    const files = snippets.map((snippet, i) => {
+        const file = path.join(dir, `snippet${i}.ts`);
+        fs.writeFileSync(file, `namespace Snippet${i} { ${snippet} }`);
+        return file;
+    });
+
+    const program = ts.createProgram([path.join(dtsDir, client, "xrm.d.ts"), ...files], {
+        noEmit: true,
+        strictNullChecks: true,
+        types: [],
+        lib: ["lib.dom.d.ts", "lib.es5.d.ts", "lib.es2015.promise.d.ts"],
+    });
+
+    return files.map(file => {
+        const source = program.getSourceFile(file);
+        return program.getSyntacticDiagnostics(source).concat(program.getSemanticDiagnostics(source))
+            .map((d: any) => ts.flattenDiagnosticMessageText(d.messageText, "\n"));
+    });
+}
+
+function expectErrors(client: "uci" | "legacy", snippets: string[], shouldFail: boolean) {
+    compile(client, snippets).forEach((errors, i) => {
+        if (shouldFail) expect(errors, snippets[i]).to.not.be.empty;
+        else expect(errors, snippets[i]).to.deep.equal([]);
+    });
+}
+
+@suite(timeout(60000))
+class LegacyWebClientDeclarations {
+
+    @test
+    "APIs of both clients compile against the Unified Interface declarations"() {
+        expectErrors("uci", sharedSnippets, false);
+    }
+
+    @test
+    "APIs of both clients compile against the legacy web client declarations"() {
+        expectErrors("legacy", sharedSnippets, false);
+    }
+
+    @test
+    "Unified Interface only APIs compile against the Unified Interface declarations"() {
+        expectErrors("uci", uciOnlySnippets, false);
+    }
+
+    @test
+    "Unified Interface only APIs do not compile against the legacy web client declarations"() {
+        expectErrors("legacy", uciOnlySnippets, true);
+    }
+}

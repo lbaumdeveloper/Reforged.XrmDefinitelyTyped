@@ -6,8 +6,8 @@
 
 Some customers still use the legacy web client, so the generated typings and helpers must keep working there, not only in Unified Interface.
 
-- Keep generating `Xrm.Page` and other legacy APIs on request (`/useDeprecated:true`), and test that output on every change.
-- Mark APIs that only exist in Unified Interface (for example `Xrm.App`, side panes, `addOnPostSave`, `userSettings.roles`) so code that must also run in the legacy web client does not use them by mistake. One option is a generation switch that leaves them out.
+- Done: `/legacyWebClient:true` leaves out Unified Interface only APIs and includes `Xrm.Page` (see [usage.md](usage.md#targeting-the-legacy-web-client)). Both outputs are compiled in the tests.
+- Verify the inferred entries of that list against a legacy web client on 9.0 and 9.1 on-premises.
 - Helpers should go through `formContext` and fall back to `Xrm.Page` only where `formContext` is not available.
 - Keep the Web API version configurable, because older on-premises servers do not support 9.2.
 

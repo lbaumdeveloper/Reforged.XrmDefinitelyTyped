@@ -85,9 +85,10 @@ let generateFolderStructure out (gSettings: XdtGenerationSettings) =
     if gSettings.viewNs.IsSome then Directory.CreateDirectory (sprintf "%s/View" out) |> ignore
   printfn "Done!"
 
-// Extend files with version specific additions
-let versionExtendFile crmVersion gSettings outputDir (resName,fileName) preffix suffix =
-  getBaseExtensions crmVersion gSettings.useDeprecated (resourcePrefix + preffix) suffix
+/// Extend files with version specific additions from every resource prefix, in order
+let versionExtendFile crmVersion gSettings outputDir (resName,fileName) prefixes suffix =
+  prefixes
+  |> Seq.collect (fun prefix -> getBaseExtensions crmVersion gSettings.useDeprecated (resourcePrefix + prefix) suffix)
   |> Seq.map (getResourceLines >> stripReferenceLines)
   |> (getResourceLines resName |> Seq.singleton |> Seq.append)
   |> List.concat
@@ -100,15 +101,18 @@ let generateJSExtResourceFiles crmVersion (gSettings: XdtGenerationSettings) =
   | Some path, Some _ ->
     [ "dg.xrmquery.web.js"; "dg.xrmquery.web.min.js"; "dg.xrmquery.web.promise.min.js" ]
     |> List.iter (fun fileName ->
-      versionExtendFile crmVersion gSettings path (sprintf "Dist.%s" fileName, fileName) "Dist.Extensions.dg.xrmquery.web_ext_" ".js")
+      versionExtendFile crmVersion gSettings path (sprintf "Dist.%s" fileName, fileName) ["Dist.Extensions.dg.xrmquery.web_ext_"] ".js")
   | _ -> ()
  
 /// Generate the declaration files stored as resources
 let generateDtsResourceFiles crmVersion gSettings outputDir =
+  let xrmExtensionPrefixes =
+    if gSettings.legacyWebClient then [ "Extensions.xrm_ext_" ]
+    else [ "Extensions.xrm_ext_"; "Extensions.xrm_uci_ext_" ]
 
   // Generate extendable files
-  [ Some (("xrm.d.ts","xrm.d.ts"), "Extensions.xrm_ext_", ".d.ts")
-    gSettings.webNs ?|> fun _ -> (("Dist.dg.xrmquery.web.d.ts","dg.xrmquery.web.d.ts"), "Extensions.dg.xrmquery.web_ext_", ".d.ts")
+  [ Some (("xrm.d.ts","xrm.d.ts"), xrmExtensionPrefixes, ".d.ts")
+    gSettings.webNs ?|> fun _ -> (("Dist.dg.xrmquery.web.d.ts","dg.xrmquery.web.d.ts"), ["Extensions.dg.xrmquery.web_ext_"], ".d.ts")
   ] |> List.choose id |> List.iter(fun param -> param |||> versionExtendFile crmVersion gSettings outputDir)
  
   // Copy stable declaration files directly

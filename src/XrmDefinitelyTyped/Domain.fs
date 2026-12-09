@@ -36,6 +36,7 @@ type XdtGenerationSettings = {
   skipForms: bool
   oneFile: bool
   useDeprecated: bool
+  legacyWebClient: bool
   jsLib: string option
   tsLib: string option
   restNs: OptionalNamespace
