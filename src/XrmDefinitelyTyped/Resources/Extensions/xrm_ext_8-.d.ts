@@ -80,8 +80,8 @@ declare namespace Xrm {
     process: ProcessModule;
   }
 
-  type ProcessStageMoveAnswer = "success" | "crossEntity" | "end" | "invalid" | "dirtyForm";
-  type ProcessStageSetAnswer = "crossEntity" | "unreachable" | "dirtyForm" | "invalid";
+  type ProcessStageMoveAnswer = "success" | "crossEntity" | "end" | "invalid" | "dirtyForm" | "stageGate";
+  type ProcessStageSetAnswer = "success" | "crossEntity" | "unreachable" | "dirtyForm" | "invalid" | "preventDefault";
   type ProcessStageChangeDirection = "Next" | "Previous";
 
   interface StageSelectedEventArguments {

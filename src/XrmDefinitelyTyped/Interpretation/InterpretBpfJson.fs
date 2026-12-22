@@ -40,6 +40,8 @@ and [<DataContract>]InnerData =
     dataFieldName: string
     [<field: DataMember(Name = "classId")>]
     classId: string
+    [<field: DataMember(Name = "stageId")>]
+    stageId: string
     [<field: DataMember(Name = "entity")>]
     entity: RelatedEntity
   }
@@ -111,3 +113,29 @@ let interpretBpfs (workflows:Entity[]): Map<string,ControlField list> =
     |> List.filter (fun (_, datafieldname,_,_,_,_,_) -> datafieldname <> String.Empty)
     |> List.map (fun (id, datafieldname, controlClass, canBeNull, _, tes, qfs) -> sprintf "header_process_%s" datafieldname, datafieldname,  controlClass, canBeNull, true, tes, qfs))
     |> Map.ofArray
+
+
+/// Returns the stages of a BPF json file in the order they are defined
+let private interpretStages (data:List<InnerData>) : XrmProcessStage list =
+  data.ToArray()
+  |> Array.filter (fun d -> d.__class.StartsWith "EntityStep")
+  |> Array.collect (fun entityStep ->
+    entityStep.steps.list.ToArray()
+    |> Array.filter (fun d -> d.__class.StartsWith "StageStep" && not (String.IsNullOrEmpty d.stageId))
+    |> Array.map (fun d ->
+      { XrmProcessStage.id = d.stageId.Trim([|'{'; '}'|]).ToLowerInvariant()
+        name = d.description
+        entityName = entityStep.description }))
+  |> List.ofArray
+
+/// Interprets the given BPFs as processes with their stages, ordered by name.
+let interpretProcesses (workflows:Entity[]) : XrmProcess[] =
+  workflows
+  |> Array.map (fun e ->
+    let data = e.GetAttributeValue<string>("clientdata") |> parseJson<OuterData>
+    { XrmProcess.id = e.Id.ToString().ToLowerInvariant()
+      name = e.GetAttributeValue<string>("name")
+      entityName = e.GetAttributeValue<string>("primaryentity")
+      stages = interpretStages data.steps.list })
+  |> Array.distinctBy (fun p -> p.id)
+  |> Array.sortBy (fun p -> p.name, p.id)

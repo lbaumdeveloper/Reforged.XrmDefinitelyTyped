@@ -21,12 +21,10 @@ Ship a small, typed runtime library together with the generated typings, in the 
 
 ### Stage management for business process flows
 
-Typed helpers for BPFs, generated from the BPF definitions the tool already reads:
-
-- Typed stage names and IDs per process.
-- Moving to the next or previous stage, or to a named stage, with typed results.
-- Stage-change handlers (`addOnPreStageChange`, `addOnStageChange`, `addOnPreProcessStatusChange`) that are typed per process.
-- Typed access to the header controls of each stage (`header_process_*`).
+- Done: process and stage IDs per process (`_internal/BPF.d.ts`) and the `XrmBpf` helper library (`/bpfHelpers:true`): moving to the next, previous or a given stage, and stage change handlers that are typed per process. See [usage.md](usage.md#managing-business-process-flow-stages).
+- Try `XrmBpf` on a real form, in Unified Interface and in the legacy web client, including cross-table stages and branching paths. So far it is only tested against an in-memory process module.
+- A handler for `addOnPreProcessStatusChange` (Unified Interface only) and helpers to switch between process instances.
+- Header controls of each stage (`header_process_*`) are typed per form, but not grouped by stage.
 
 ## Suggested follow-ups from the code review
 

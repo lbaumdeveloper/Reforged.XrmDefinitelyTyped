@@ -74,6 +74,13 @@
     <EmbeddedResource Include="Resources\xrm.d.ts" />
     <EmbeddedResource Include="Resources\dg.xrmquery.web.ts" />
     <EmbeddedResource Include="Resources\dg.xrmquery.rest.ts" />
+    <EmbeddedResource Include="Resources\dg.xrmbpf.ts" />
+    <EmbeddedResource Include="Resources\Extensions\dg.xrmbpf_uci_ext_9-.ts" />
+    <EmbeddedResource Include="Resources\Dist\dg.xrmbpf.d.ts" />
+    <EmbeddedResource Include="Resources\Dist\dg.xrmbpf.js" />
+    <EmbeddedResource Include="Resources\Dist\dg.xrmbpf.min.js" />
+    <EmbeddedResource Include="Resources\Dist\Extensions\dg.xrmbpf_uci_ext_9-.d.ts" />
+    <EmbeddedResource Include="Resources\Dist\Extensions\dg.xrmbpf_uci_ext_9-.js" />
     <None Include="Resources\es6-promise.auto.min.js" />
     <Compile Include="TypeScript/TypeScript.fs" />
     <Compile Include="TypeScript/TsStringUtil.fs" />
@@ -96,6 +103,7 @@
     <Compile Include="CreateTypeScript\CreateLCID.fs" />
     <Compile Include="CreateTypeScript\CreateView.fs" />
     <Compile Include="CreateTypeScript\CreateFormScript.fs" />
+    <Compile Include="CreateTypeScript\CreateBpfDts.fs" />
     <Compile Include="Generation/DataRetrieval.fs" />
     <Compile Include="Generation\Setup.fs" />
     <Compile Include="Generation\FileGeneration.fs" />
@@ -113,6 +121,7 @@
     <Content Include="..\..\files\*" Pack="true" PackagePath="content\XrmDefinitelyTyped;contentFiles\any\any\XrmDefinitelyTyped" />
     <None Include="package.json" />
     <None Include="tsconfig.json" />
+    <None Include="tsconfig.xrmbpf.json" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CrmSdk.XrmTooling.CoreAssembly" Version="9.1.0.51" />

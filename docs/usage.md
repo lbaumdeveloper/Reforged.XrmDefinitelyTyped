@@ -47,6 +47,7 @@ Main arguments:
 | `labelMappings` | Replace characters in labels before they become identifiers |
 | `save`, `load` | Write or read the metadata JSON instead of generating from a live connection |
 | `formScripts`, `formScriptNs` | Scaffold starter form scripts into a folder, under a root namespace (default `FormScripts`). See below |
+| `bpfHelpers` | Ship the `XrmBpf` helper library for business process flows (CRM 8.0 or later). See below |
 
 Boolean switches need a value: `/skipForms:true`. A bare `/skipForms` is read as `false`.
 
@@ -118,11 +119,63 @@ Left out with `legacyWebClient`:
 | `Xrm.App` (global notifications, side panes) | Microsoft lists `Xrm.App.sidePanes` as unsupported on-premises; the rest is inferred |
 | `formContext.ui.headerSection` | Microsoft, unsupported on-premises |
 | `formContext.data.entity.addOnPostSave`, `PostSaveEventArgs`, `SaveEventArgs.preventDefaultOnError` | Microsoft, unsupported on-premises |
+| `formContext.data.process.addOnPreStageChange`, `addOnPreProcessStatusChange` and their remove methods | "Only supported on the Unified Client" in the client API docs |
 | `userSettings.securityRolePrivileges`, `getSecurityRolePrivilegesInfo` | Microsoft, unsupported on-premises (the method is inferred) |
 | `formContext.ui.footerSection`, `getContentWindow`, `LookupOptions.disableMru`, `OpenFileOptions.openMode` | "Unified Interface only" in the client API docs, as recorded in `@types/xrm` |
 | `Xrm.Navigation.navigateTo`, `Xrm.Utility.getPageContext`, `userSettings.roles`, `Attribute.setIsValid`, `getDataLoadState`, `addOnLookupTagClick`, tab `getContentType`/`setContentType` | Inferred: introduced for Unified Interface. Not verified against a legacy web client |
 
 The list lives in `Resources/Extensions/xrm_uci_ext_*.d.ts`. Move a declaration back into `xrm_ext_*.d.ts` if it turns out to work in the legacy web client.
+
+## Managing business process flow stages
+
+For CRM 8.0 and later, the generator writes `_internal/BPF.d.ts` with the IDs of every business process flow it finds, and per process a `const enum` with the IDs of its stages. Names are the process and stage names without spaces or special characters, numbered if they repeat:
+
+```ts
+BPF.ProcessId.LeadtoOpportunitySalesProcess          // "919e14d1-…"
+BPF.LeadtoOpportunitySalesProcess.develop            // "bfc9108c-…"
+```
+
+The out-of-the-box Dynamics processes store their stage names in lowercase (for example `develop`), so their enum members are lowercase too.
+
+With `/bpfHelpers:true`, the generator also writes the `XrmBpf` helper library: `dg.xrmbpf.d.ts` to `out`, `dg.xrmbpf.js` and `dg.xrmbpf.min.js` to `jsLib`, and `dg.xrmbpf.ts` to `tsLib`. Add `dg.xrmbpf.min.js` as a form library before your own script.
+
+```ts
+namespace Contoso.Lead {
+  const Stage = BPF.LeadtoOpportunitySalesProcess;
+
+  export function onLoad(executionContext: Xrm.ExecutionContext<any, any>) {
+    const bpf = XrmBpf.getProcess<BPF.LeadtoOpportunitySalesProcess>(
+      executionContext.getFormContext(), BPF.ProcessId.LeadtoOpportunitySalesProcess);
+
+    bpf.onEnterStage(Stage.propose, direction => { /* show proposal fields */ });
+    bpf.onBeforeStageChange(direction => direction === "Previous" || isReadyForNextStage());
+
+    if (bpf.isStageActive(Stage.qualify)) {
+      bpf.moveTo(Stage.develop).then(result => {
+        if (result !== "success") console.log(`Could not move: ${result}`);
+      });
+    }
+  }
+}
+```
+
+| Member | What it does |
+| --- | --- |
+| `isActive()`, `activate()` | Whether this process is the active process, and make it active |
+| `getActiveStage()`, `getSelectedStage()`, `isStageActive(stage)`, `getActivePath()` | Typed stage IDs, or `null` / `[]` if another process is active |
+| `moveNext()`, `movePrevious()`, `setActiveStage(stage)` | The platform methods as promises |
+| `moveTo(stage)` | Moves to a stage of the active path: back with `setActiveStage`, forward with `moveNext` one stage at a time. Stops at the first result that is not `"success"` and returns it |
+| `onStageChange(handler)`, `onEnterStage(stage, handler)`, `onLeaveStage(stage, handler)` | Stage change handlers that only fire for this process. Each returns a function that removes the handler |
+| `onBeforeStageChange(handler)` | Runs before the stage changes; returning `false` cancels the change. Unified Interface only |
+
+- Every method that acts on the process returns `"inactiveProcess"` without calling the platform when another process is active, so the same script can run on forms with several processes.
+- IDs are compared in lowercase and without braces.
+- `setActiveStage` and `moveTo` back only work for completed stages, and only when the selected stage is the active stage. Microsoft recommends calling them from `OnStageChange` or `OnStageSelected` handlers.
+- The results are those of the platform, for example `"stageGate"` when a required step is empty, `"dirtyForm"` when the form has unsaved changes, or `"crossEntity"` when the next stage is on another table.
+- The library uses `Promise`. The legacy web client in Internet Explorer 11 may not provide one; load a polyfill first, for example the one bundled in `dg.xrmquery.web.promise.min.js`. This was not tested in a legacy web client.
+- With `legacyWebClient`, `onBeforeStageChange` is left out of `dg.xrmbpf.d.ts` and `dg.xrmbpf.js`, because the legacy web client has no `OnPreStageChange` event. Pass `Xrm.Page` where no `formContext` is available.
+- The helpers work without the generated enums too: `XrmBpf.getProcess(formContext, "<process id>")` uses plain strings.
+- The BPF header controls (`header_process_<field>`) were already part of the form typings.
 
 ## Querying data with XrmQuery
 

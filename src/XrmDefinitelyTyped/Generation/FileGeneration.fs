@@ -117,6 +117,14 @@ let versionExtendFile crmVersion gSettings outputDir (resName,fileName) prefixes
   File.WriteAllLines(
     sprintf "%s/%s" outputDir fileName, lines)
 
+/// True if the XrmBpf helper library should be generated. The process API it builds on exists from CRM 8.0.
+let includesBpfHelpers crmVersion (gSettings: XdtGenerationSettings) =
+  gSettings.bpfHelpers && crmVersion .>= (8,0,0,0)
+
+/// Resource prefixes of the XrmBpf extensions that apply to the targeted client
+let bpfExtensionPrefixes (gSettings: XdtGenerationSettings) folder =
+  if gSettings.legacyWebClient then [] else [ sprintf "%sExtensions.dg.xrmbpf_uci_ext_" folder ]
+
 let generateJSExtResourceFiles crmVersion (gSettings: XdtGenerationSettings) =
   match gSettings.jsLib, gSettings.webNs with
   | Some path, Some _ ->
@@ -124,6 +132,17 @@ let generateJSExtResourceFiles crmVersion (gSettings: XdtGenerationSettings) =
     |> List.iter (fun fileName ->
       versionExtendFile crmVersion gSettings path (sprintf "Dist.%s" fileName, fileName) ["Dist.Extensions.dg.xrmquery.web_ext_"] ".js")
   | _ -> ()
+
+/// Write the XrmBpf helper library to the jsLib and tsLib directories, extended for the targeted client
+let generateBpfLibFiles crmVersion (gSettings: XdtGenerationSettings) =
+  if includesBpfHelpers crmVersion gSettings then
+    let write dir files prefixFolder suffix =
+      dir |> Option.iter (fun path ->
+        Directory.CreateDirectory path |> ignore
+        files |> List.iter (fun (resName, fileName) ->
+          versionExtendFile crmVersion gSettings path (resName, fileName) (bpfExtensionPrefixes gSettings prefixFolder) suffix))
+    write gSettings.jsLib [ "Dist.dg.xrmbpf.js", "dg.xrmbpf.js"; "Dist.dg.xrmbpf.min.js", "dg.xrmbpf.min.js" ] "Dist." ".js"
+    write gSettings.tsLib [ "dg.xrmbpf.ts", "dg.xrmbpf.ts" ] "" ".ts"
  
 /// Generate the declaration files stored as resources
 let generateDtsResourceFiles crmVersion gSettings outputDir =
@@ -134,6 +153,7 @@ let generateDtsResourceFiles crmVersion gSettings outputDir =
   // Generate extendable files
   [ Some (("xrm.d.ts","xrm.d.ts"), xrmExtensionPrefixes, ".d.ts")
     gSettings.webNs ?|> fun _ -> (("Dist.dg.xrmquery.web.d.ts","dg.xrmquery.web.d.ts"), ["Extensions.dg.xrmquery.web_ext_"], ".d.ts")
+    (if includesBpfHelpers crmVersion gSettings then Some (("Dist.dg.xrmbpf.d.ts","dg.xrmbpf.d.ts"), bpfExtensionPrefixes gSettings "Dist.", ".d.ts") else None)
   ] |> List.choose id |> List.iter(fun param -> param |||> versionExtendFile crmVersion gSettings outputDir)
  
   // Copy stable declaration files directly
@@ -208,6 +228,16 @@ let generateLCIDDefs state =
     sprintf "%s/_internal/Enum/LCID.d.ts" state.outputDir,
     state.lcidData
     |> createLCIDEnum
+
+  printfn "Done!"
+  defs
+
+/// Generate the stage and process IDs of the business process flows
+let generateBpfDefs state =
+  printf "Generating BPF definitions..."
+  let defs =
+    sprintf "%s/_internal/BPF.d.ts" state.outputDir,
+    CreateBpfDts.getBpfDts state.processes
 
   printfn "Done!"
   defs

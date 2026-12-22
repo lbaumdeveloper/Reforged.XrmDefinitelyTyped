@@ -18,6 +18,8 @@ Given a connection (or a saved metadata file) and a list of entities or solution
 | View typings | `out/View/*.d.ts` | Typed result rows of saved views (CRM 8.2+) |
 | Web resource and LCID typings | `out/_internal/WebResources.d.ts`, `out/_internal/Enum/LCID.d.ts` | Image web resource names and language codes (CRM 8.2+) |
 | XrmQuery library | `jsLib/dg.xrmquery.web(.min).js`, `dg.xrmquery.web.d.ts` | A small runtime library for strongly typed Web API queries |
+| BPF typings | `out/_internal/BPF.d.ts` | Process IDs and per process the IDs of its stages, as `const enum`s (CRM 8.0+) |
+| XrmBpf library | `jsLib/dg.xrmbpf(.min).js`, `dg.xrmbpf.d.ts` | Typed helpers to move between business process flow stages and react to stage changes (`bpfHelpers`) |
 
 Typings depend on the target CRM version: APIs that do not exist in that version are left out, and APIs deprecated in it (such as `Xrm.Page` in v9) are only included with `useDeprecated`. With `legacyWebClient`, APIs that only exist in Unified Interface are left out as well.
 

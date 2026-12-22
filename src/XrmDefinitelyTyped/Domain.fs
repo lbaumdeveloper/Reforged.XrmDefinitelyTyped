@@ -48,6 +48,7 @@ type XdtGenerationSettings = {
   generateMappings: bool
   formScripts: string option
   formScriptNs: OptionalNamespace
+  bpfHelpers: bool
 }
 
 type EntityName = string

@@ -200,6 +200,8 @@ docs/content/release-notes.md
 /test/lib/dg.xrmquery.rest.js
 /test/lib/dg.xrmquery.rest.min.js
 /test/lib/dg.xrmquery.web.js
+/test/lib/dg.xrmbpf.js
+/test/lib/dg.xrmbpf.min.js
 /src/XrmDefinitelyTyped/Resources/Dist
 /graph.png
 

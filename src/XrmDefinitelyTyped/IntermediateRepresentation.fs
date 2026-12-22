@@ -118,6 +118,19 @@ type ControlClassId =
 type ControlField = string * string * ControlClassId * CanBeNull * bool * string option * string list option
 
 
+type XrmProcessStage = {
+  id: string
+  name: string
+  entityName: string
+}
+
+type XrmProcess = {
+  id: string
+  name: string
+  entityName: string
+  stages: XrmProcessStage list
+}
+
 type XrmForm = {
   entityName: string
   entityDependencies: string seq
@@ -137,6 +150,7 @@ type InterpretedState = {
   entities: XrmEntity[]
   forms: XrmForm[]
   bpfControls: Map<string,ControlField list>
+  processes: XrmProcess[]
   imageWebResourceNames: string[]
   lcidData: int[]
   viewData: XrmView[]

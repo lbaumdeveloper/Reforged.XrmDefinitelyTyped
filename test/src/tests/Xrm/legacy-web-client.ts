@@ -22,6 +22,9 @@ const sharedSnippets = [
     "function onLoad(ctx: Xrm.ExecutionContext<any, any>) { ctx.getFormContext().data.entity.getId(); }",
     "function onSave(ctx: Xrm.SaveEventContext<any>) { ctx.getEventArgs().preventDefault(); }",
     "Xrm.Page.data.addOnLoad((ctx?: Xrm.OnLoadEventContext) => undefined);",
+    "Xrm.Page.data.process.addOnStageChange((ctx?: Xrm.StageChangeContext) => ctx && ctx.getEventArgs().getDirection());",
+    "XrmBpf.getProcess(Xrm.Page, '919e14d1-6489-4852-abd0-a63a6ecaac5d').moveTo('7f5247fe-cfc3-42bc-aa77-b1d836d9b7c0');",
+    "function onLoad(ctx: Xrm.ExecutionContext<any, any>) { XrmBpf.getProcess(ctx.getFormContext(), '').onEnterStage('', direction => direction); }",
 ];
 
 const uciOnlySnippets = [
@@ -37,6 +40,9 @@ const uciOnlySnippets = [
     "Xrm.Page.data.entity.addOnPostSave(() => undefined);",
     "function onSave(ctx: Xrm.SaveEventContext<any>) { ctx.getEventArgs().preventDefaultOnError(); }",
     "function onLoad(ctx: Xrm.OnLoadEventContext) { ctx.getEventArgs().getDataLoadState(); }",
+    "Xrm.Page.data.process.addOnPreStageChange((ctx?: Xrm.PreStageChangeContext) => ctx && ctx.getEventArgs().preventDefault());",
+    "Xrm.Page.data.process.addOnPreProcessStatusChange(() => undefined);",
+    "XrmBpf.getProcess(Xrm.Page, '').onBeforeStageChange(direction => direction === 'Next');",
 ];
 
 /**
@@ -51,7 +57,7 @@ function compile(client: "uci" | "legacy", snippets: string[]): string[][] {
         return file;
     });
 
-    const program = ts.createProgram([path.join(dtsDir, client, "xrm.d.ts"), ...files], {
+    const program = ts.createProgram([path.join(dtsDir, client, "xrm.d.ts"), path.join(dtsDir, client, "dg.xrmbpf.d.ts"), ...files], {
         noEmit: true,
         strictNullChecks: true,
         types: [],
